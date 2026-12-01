@@ -326,6 +326,18 @@ dialog form{padding:12px 22px calc(24px + env(safe-area-inset-bottom))}
 
 /* 첫 화면 로그인 */
 .login-wrap{max-width:440px;margin:0 auto;padding-top:8px}
+/* 휴대폰 접속용 QR: 큰 화면(발표 화면·PC)에서만 보입니다 */
+.qr-btn{display:none;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.qr-btn:hover{color:var(--ink)}
+.qr-btn svg{width:16px;height:16px}
+.qr-card{display:none;margin:18px auto 0;max-width:440px;align-items:center;gap:16px;padding:14px 16px;border:1px solid var(--line);border-radius:20px;background:#fff}
+.qr-card img{width:104px;height:104px;flex:none;image-rendering:pixelated}
+.qr-card b{display:block;font-size:14.5px;margin-bottom:4px}
+.qr-card span{font-size:13px;color:var(--ink3);line-height:1.55}
+.qr-dlg{text-align:center;max-width:440px;padding:28px 24px 22px}
+.qr-dlg img{width:min(320px,70vw);height:auto;display:block;margin:6px auto 10px;image-rendering:pixelated}
+.qr-dlg .u{font-size:12.5px;color:var(--ink3);word-break:break-all;margin:0 0 14px}
+@media (min-width:700px){.qr-btn{display:inline-flex}.qr-card{display:flex}}
 .login-card{background:#fff;border:1px solid var(--line);border-radius:26px;padding:24px 22px;box-shadow:0 14px 32px rgba(29,74,90,.10)}
 .login-card>*+*{margin-top:14px}
 .login-card .pill-btn{width:100%;justify-content:center}
@@ -338,8 +350,16 @@ dialog form{padding:12px 22px calc(24px + env(safe-area-inset-bottom))}
 <div class="demo" id="demo" hidden>데모 모드 · 입력 내용은 저장되지 않습니다. 명단의 이름과 아무 학번으로 로그인해 보세요. 성적은 예시 값입니다.</div>
 <header class="topbar">
   <div class="crumb"><a href="index.html" id="crumbName"></a> · 기말 프로젝트</div>
+  <button type="button" class="qr-btn" id="qrBtn" aria-haspopup="dialog" aria-controls="qrDlg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>휴대폰으로 열기</button>
   <div class="who" id="who"></div>
 </header>
+<dialog id="qrDlg" class="qr-dlg" aria-labelledby="qrTitle">
+  <h2 id="qrTitle" style="margin:0 0 4px">휴대폰으로 열기</h2>
+  <p style="margin:0;color:var(--ink2)">휴대폰 카메라로 QR 코드를 비추면 이 페이지가 열립니다.</p>
+  <img src="assets/qr-final-showcase.svg" alt="이 페이지 주소로 연결되는 QR 코드">
+  <p class="u" id="qrUrl"></p>
+  <form method="dialog"><button class="pill-btn big" type="submit">닫기</button></form>
+</dialog>
 <main id="app"></main>
 <div class="foot">경기대학교 응용통계전공 · Data Thinking Lab</div>
 </div>
@@ -447,6 +467,13 @@ function renderWho() {
   const btn = h('button', { class: 'avatar on', 'aria-label': S.me.name + ' 메뉴', onclick: e => { e.stopPropagation(); menu.hidden = !menu.hidden; } }, S.me.name.slice(0, 1));
   w.append(btn, menu);
 }
+(() => {
+  const dlg = document.getElementById('qrDlg'), btn = document.getElementById('qrBtn');
+  document.getElementById('qrUrl').textContent = location.origin + location.pathname;
+  btn.addEventListener('click', () => dlg.showModal());
+  dlg.addEventListener('close', () => btn.focus());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+})();
 document.addEventListener('click', e => { const m = $('#who .menu'); if (m && !m.hidden && !m.contains(e.target)) m.hidden = true; });
 let loginResolve;
 function openLogin() {
@@ -503,7 +530,9 @@ function viewLogin() {
     h('p', { class: 'lead' }, '이름과 학번으로 로그인하면 조별 발표자료 확인, 자료 등록, 평가 참여, 내 성적·피드백 확인을 이용할 수 있습니다.'),
     form,
     h('p', { class: 'login-note' }, '학번은 화면에 표시되지 않습니다. 공용 기기에서는 사용 후 꼭 로그아웃해 주세요.', h('br'),
-      '로그인이 되지 않으면 담당 교수에게 이메일(' + CONTACT_EMAIL + ')로 학번과 이름을 적어 문의해 주세요.'));
+      '로그인이 되지 않으면 담당 교수에게 이메일(' + CONTACT_EMAIL + ')로 학번과 이름을 적어 문의해 주세요.'),
+    h('div', { class: 'qr-card' }, h('img', { src: 'assets/qr-final-showcase.svg', alt: '이 페이지 주소로 연결되는 QR 코드' }),
+      h('div', null, h('b', null, '휴대폰으로 열기'), h('span', null, '카메라로 QR 코드를 비추면 휴대폰에서 바로 열립니다. 로그인은 휴대폰에서 다시 해 주세요.'))));
   return loginView;
 }
 function resetLoginView() {
