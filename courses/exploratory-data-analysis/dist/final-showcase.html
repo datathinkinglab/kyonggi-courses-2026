@@ -664,7 +664,7 @@ function viewTeam(n) {
       i.summary ? h('p', null, i.summary) : null,
       h('div', { class: 'avs' }, t.members.map(m => h('span', { title: m }, m.slice(-2)))),
       h('p', { style: 'margin-top:8px' }, t.members.join(' · ')),
-      h('div', { class: 'acts' }, mineTeam ? h('a', { class: 'pill-btn', href: '#submit' }, '자료 등록·수정') : (S.boot.settings.teamEval && S.me ? h('a', { class: 'pill-btn', href: '#evaluate' }, '이 조 평가하기') : null),
+      h('div', { class: 'acts' }, mineTeam ? h('a', { class: 'pill-btn', href: '#submit' }, '자료 등록·수정') : ((S.boot.settings.teamEval || S.me.admin) && S.me ? h('a', { class: 'pill-btn', href: '#evaluate' }, '이 조 평가하기') : null),
         i.github ? h('a', { class: 'pill-btn ghost', href: safeUrl(i.github), target: '_blank', rel: 'noopener' }, 'GitHub') : null)),
     i.dataSource ? h('div', { class: 'card' }, h('dl', { class: 'kv' }, h('dt', null, COURSE.form.srcLabel), h('dd', null, i.dataSource))) : null,
     h('div', { class: 'card' }, h('h3', null, '필수 제출물 ' + reqDone(t) + '/' + reqTotal()), statusChips(t))),
@@ -674,7 +674,7 @@ function viewTeam(n) {
 }
 
 /* ───────── 화면: 자료 등록 ───────── */
-const adminNote = what => h('div', { class: 'notice' }, '관리자 계정은 ' + what + '에 참여하지 않습니다. 조별 자료는 홈의 조별 발표에서, 제출 내용과 성적은 구글 시트에서 확인하세요.');
+const adminNote = what => h('div', { class: 'notice' }, '관리자 계정은 ' + what + '에 참여하지 않습니다. 조별 자료는 홈의 조별 발표에서, 발표 평가는 평가 탭에서, 제출 내용과 성적은 구글 시트에서 확인하세요.');
 function needLogin(what) {
   return h('section', { class: 'teal-card', style: 'text-align:center;padding:34px 22px' },
     h('div', { style: 'position:relative;z-index:1;font-weight:700;font-size:16px;margin-bottom:18px' }, what, h('br'), '이름과 학번으로 본인 확인이 필요해요'),
@@ -749,7 +749,7 @@ function seg(name, values, labels, sel) {
 const picked = (root, name) => { const c = root.querySelector('input[name="' + name + '"]:checked'); return c ? Number(c.value) : null; };
 
 function teamEvalPanel() {
-  const st = S.boot.settings, c = S.boot.criteria, vals = [];
+  const st = S.boot.settings, c = S.boot.criteria, vals = [], canEval = !!(st.teamEval || S.me.admin);
   for (let v = c.scale.min; v <= c.scale.max; v++) vals.push(v);
   const others = S.boot.teams.filter(t => t.team !== S.me.team);
   const max = c.team.length * c.scale.max;
@@ -763,7 +763,7 @@ function teamEvalPanel() {
     const good = h('textarea', { maxlength: 1000, placeholder: '설득력 있었던 분석이나 검증, 인상적이었던 점' }); good.value = prev ? prev.good : '';
     const imp = h('textarea', { maxlength: 1000, placeholder: '더 알고 싶은 점, 보완하면 좋을 점' }); imp.value = prev ? prev.improve : '';
     const body = h('div', { class: 'in' });
-    const btn = h('button', { class: 'pill-btn big', disabled: !st.teamEval, onclick: () => busy(btn, async () => {
+    const btn = h('button', { class: 'pill-btn big', disabled: !canEval, onclick: () => busy(btn, async () => {
       const scores = c.team.map((_, k) => picked(body, id + '_' + k));
       if (scores.some(v => v == null)) throw new Error('모든 항목에 점수를 선택해 주세요.');
       await api('submitTeamEval', { target: t.team, scores, good: good.value, improve: imp.value });
@@ -778,7 +778,8 @@ function teamEvalPanel() {
   });
   upd();
   return h('div', { class: 'stack' },
-    st.teamEval ? h('div', { class: 'notice' }, '본인 조를 제외한 모든 조를 평가합니다. 항목마다 ' + c.scale.min + '점(미흡)부터 ' + c.scale.max + '점(매우 우수)까지 선택하세요. 제출 후에도 마감 전까지 수정할 수 있습니다.')
+    S.me.admin ? h('div', { class: 'notice' }, '관리자(교수) 평가입니다. 모든 조를 ' + c.scale.min + '~' + c.scale.max + '점으로 평가합니다. 발표평가 설정과 관계없이 언제든 제출·수정할 수 있고, 학생 평균에는 포함되지 않으며 [발표평가_집계] 시트의 교수 평가 열에 따로 표시됩니다.')
+    : st.teamEval ? h('div', { class: 'notice' }, '본인 조를 제외한 모든 조를 평가합니다. 항목마다 ' + c.scale.min + '점(미흡)부터 ' + c.scale.max + '점(매우 우수)까지 선택하세요. 제출 후에도 마감 전까지 수정할 수 있습니다.')
       : h('div', { class: 'notice warn' }, '발표 평가는 12월 14일 최종 발표 후 열립니다. 평가 항목은 미리 확인할 수 있습니다.'),
     h('div', { class: 'row' }, h('div', { class: 'progress' }, bar), cnt),
     h('div', null, list));
@@ -820,7 +821,7 @@ function peerEvalPanel() {
 function viewEvaluate() {
   const head = [h('div', { class: 'greet' }, h('small', null, '발표 이후'), h('h1', null, '발표와 기여를 ', h('em', null, '평가'), '해요')), h('p', { class: 'lead' }, '다른 조의 발표를 평가하고, 우리 조 팀원의 기여를 평가합니다.')];
   if (!S.me) return h('div', null, head, needLogin('평가에 참여하려면'));
-  if (S.me.admin) return h('div', null, head, adminNote('평가'));
+  if (S.me.admin) return h('div', { class: 'narrow' }, head, teamEvalPanel());
   if (!S.me.team || !team(S.me.team)) return h('div', null, head, h('div', { class: 'notice warn' }, '조 배정 정보가 없어 평가에 참여할 수 없습니다. 담당 교수에게 문의해 주세요.'));
   const tab = (k, label) => h('button', { class: S.evalTab === k ? 'on' : null, onclick: () => { S.evalTab = k; render(); } }, label);
   return h('div', { class: S.evalTab === 'team' ? 'narrow' : null }, head,

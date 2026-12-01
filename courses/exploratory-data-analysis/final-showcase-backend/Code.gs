@@ -251,7 +251,7 @@ function adminLogin_(r) {
   }
   cache.remove(key);
   const u = adminUser_(), body = u.sid + '.' + Date.now();
-  return { token: body + '.' + sign_(body), me: pub_(u), mine: { teamEvals: {}, peerEvals: {} } };
+  return { token: body + '.' + sign_(body), me: pub_(u), mine: mine_(u) };
 }
 
 function sign_(sid) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(sid, secret_())); }
@@ -350,7 +350,7 @@ function teamAverages_() {
   const acc = {};
   rows_(CFG.SHEETS.TEAMEVAL).forEach(function (r) {
     const t = teamNo_(r['대상 조']);
-    if (!t) return;
+    if (!t || norm_(r['평가자 학번']) === CFG.ADMIN_ID) return;   // 관리자(교수) 평가는 학생 평균에서 제외
     if (!acc[t]) acc[t] = { n: 0, sum: 0, items: CFG.TEAM_CRITERIA.map(function () { return 0; }) };
     acc[t].n++;
     acc[t].sum += Number(r['총점']) || 0;
@@ -448,7 +448,7 @@ function upsert_(sheetName, match, row) {
 }
 
 function submitTeamEval_(u, r) {
-  needOpen_('teamEval', '발표 평가');
+  if (!u.admin) needOpen_('teamEval', '발표 평가');   // 관리자(교수)는 설정과 관계없이 평가 가능
   const target = teamNo_(r.target);
   const teams = {};
   roster_().forEach(function (x) { if (x.team) teams[x.team] = true; });
@@ -458,7 +458,7 @@ function submitTeamEval_(u, r) {
   if (sc.length !== CFG.TEAM_CRITERIA.length || sc.some(function (v) { return Math.floor(v) !== v || v < CFG.TEAM_SCALE.min || v > CFG.TEAM_SCALE.max; }))
     throw new Error('모든 항목에 점수를 선택해 주세요.');
   const total = sc.reduce(function (a, b) { return a + b; }, 0);
-  const row = [new Date(), u.sid, u.name, u.team, target].concat(sc).concat([total, safe_(r.good, 1000), safe_(r.improve, 1000)]);
+  const row = [new Date(), u.sid, u.name, u.admin ? '교수' : u.team, target].concat(sc).concat([total, safe_(r.good, 1000), safe_(r.improve, 1000)]);
   return lock_(function () {
     upsert_(CFG.SHEETS.TEAMEVAL, function (x) { return norm_(x['평가자 학번']) === u.sid && teamNo_(x['대상 조']) === target; }, row);
     return { total: total };
@@ -509,11 +509,14 @@ function refreshSummary() {
   const max = CFG.TEAM_CRITERIA.length * CFG.TEAM_SCALE.max;
   const teamNos = roster.map(function (r) { return r.team; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
   const evaluators = roster.length;
+  const prof = {};
+  rows_(CFG.SHEETS.TEAMEVAL).forEach(function (r) { if (norm_(r['평가자 학번']) === CFG.ADMIN_ID) prof[teamNo_(r['대상 조'])] = Number(r['총점']) || 0; });
   write(CFG.SHEETS.TEAMSUM,
-    ['조', '받은 평가 수', '평가 가능 인원'].concat(CFG.TEAM_CRITERIA.map(function (c) { return c.label + ' 평균'; })).concat(['총점 평균(' + max + ')', '100점 환산']),
+    ['조', '받은 평가 수', '평가 가능 인원'].concat(CFG.TEAM_CRITERIA.map(function (c) { return c.label + ' 평균'; })).concat(['총점 평균(' + max + ')', '100점 환산', '교수 평가(' + max + ')', '교수 평가 100점 환산']),
     teamNos.map(function (t) {
-      const a = avg[t], size = roster.filter(function (r) { return r.team === t; }).length;
-      return [t, a ? a.n : 0, evaluators - size].concat(a ? a.items : CFG.TEAM_CRITERIA.map(function () { return ''; })).concat(a ? [a.avg, Math.round(a.avg / max * 1000) / 10] : ['', '']);
+      const a = avg[t], size = roster.filter(function (r) { return r.team === t; }).length, pf = prof[t];
+      return [t, a ? a.n : 0, evaluators - size].concat(a ? a.items : CFG.TEAM_CRITERIA.map(function () { return ''; })).concat(a ? [a.avg, Math.round(a.avg / max * 1000) / 10] : ['', ''])
+        .concat(pf != null ? [pf, Math.round(pf / max * 1000) / 10] : ['', '']);
     }));
 
   // 2) 동료평가: 개인별 평균 ('확인 어려움' 표시 응답은 평균에서 제외하고 건수만 표시)
