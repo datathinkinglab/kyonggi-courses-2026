@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>기말과제 · 통계컨설팅의 이해</title>
+  <link rel="icon" href="assets/logo-circle.png">
+  <!-- 자료탐색방법론 기말과제 안내와 같은 화면 구성을 쓰기 위해 eda 스타일을 함께 불러옵니다 -->
+  <link rel="stylesheet" href="../eda/styles.css?v=sessions-20261018">
+  <link rel="stylesheet" href="../eda/midterm.css?v=20261018">
+  <style>
+    .rubric-total td { font-weight:700; }
+    .checklist-box { list-style:none; padding-left:0; }
+    .checklist-box li { position:relative; padding-left:30px; margin:8px 0; }
+    .checklist-box li::before { content:""; position:absolute; left:0; top:.2em; width:16px; height:16px; border:2px solid var(--line, #dce4ed); border-radius:4px; }
+    .proposal-note { font-size:.92em; color:var(--muted, #5f6d7e); }
+  </style>
+</head>
+<body class="assignment-page">
+  <header class="assignment-header">
+    <a class="brand-lockup" href="index.html"><img class="brand-logo" src="assets/logo.png" alt="Data Thinking Lab"></a>
+    <a class="button" href="index.html">강의 홈</a>
+    <button class="button" id="print-assignment" type="button">안내 출력</button>
+  </header>
+  <main class="assignment-shell">
+    <div class="eyebrow">통계컨설팅의 이해 · 2026학년도 2학기 · 기말 팀 프로젝트</div>
+    <h1>기업의 문제를 데이터로 진단하고<br>실행 가능한 해결전략을 제안하라</h1>
+    <p class="assignment-lead">팀원이 각자 분석한 기업 현황을 종합해 팀이 해결할 핵심 문제를 정하세요. 근거 자료를 분석하고 핵심 수치를 검증한 뒤, 해결전략과 실행계획을 제안하고 결과물을 시연합니다. 질의응답에서는 판단 근거와 한계를 팀이 직접 설명합니다.</p>
+    <div class="assignment-keyfacts">
+      <div><span>팀 구성</span><strong>3~4인 · 5개 조 17명</strong></div>
+      <div><span>분석 대상</span><strong>팀별 선정 기업의 공개 자료</strong><span>중간 개인 보고서의 분석을 종합</span></div>
+      <div><span>성적 반영</span><strong>전체 성적의 30% · 산출물 20% + 발표 10%</strong><span>산출물 점수의 30%는 개인별 동료평가</span></div>
+      <div><span>제출 및 발표</span><strong><time datetime="2026-12-14">12월 14일(월)</time> 조별 발표</strong><span>발표·평가 시스템에 자료 업로드 · <time datetime="2026-12-21">12월 21일(월)</time> 종강</span></div>
+    </div>
+
+    <nav class="assignment-resources" aria-label="기말과제 바로가기">
+      <h2>기말과제 바로가기</h2>
+      <div class="resource-actions">
+        <a class="button coral" href="#teams">조편성 확인</a>
+        <a class="button primary" href="final-showcase.html">발표·평가 시스템</a>
+        <a class="button primary" href="#tasks">수행 과제</a>
+        <a class="button" href="#submission">제출 및 발표</a>
+        <a class="button" href="#rubric">평가 기준</a><a class="button" href="#presentation">발표 평가</a><a class="button" href="#peer-review">동료평가</a>
+        <a class="button" href="#checklist">제출 전 점검</a>
+        <a class="button" href="final-project-checkin.html">중간점검 체크리스트</a>
+      </div>
+    </nav>
+
+    <article class="assignment-content">
+      <h2 id="teams">최종 조편성</h2>
+      <p>17명을 5개 조로 편성했습니다. 조원 목록의 첫 번째 학생이 조장입니다.</p>
+      <table aria-label="기말 프로젝트 최종 조편성">
+        <thead><tr><th scope="col">조</th><th scope="col">조장</th><th scope="col">조원</th><th scope="col">인원</th></tr></thead>
+        <tbody>
+          <tr><td>1조</td><td>임혜진</td><td>김도빈, 염수민, 최세현</td><td>4명</td></tr>
+          <tr><td>2조</td><td>정혜민</td><td>박수용, 이예진</td><td>3명</td></tr>
+          <tr><td>3조</td><td>조도현</td><td>김나연, 김윤서, 김진현</td><td>4명</td></tr>
+          <tr><td>4조</td><td>김승범</td><td>이재현, 유현채</td><td>3명</td></tr>
+          <tr><td>5조</td><td>이정민</td><td>유경민, 송인준</td><td>3명</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="tasks">수행 과제</h2>
+      <h3>1. 기업과 팀의 핵심 문제를 정하세요</h3>
+      <p>팀원들의 중간 보고서에서 나온 분석 질문과 문제 후보를 모아 비교하세요. 그중 <strong>팀이 해결할 핵심 문제 1개</strong>를 고르고, 이 결과를 쓸 의사결정자와 목표를 한 문장으로 정하세요. 문제를 고른 이유와 제외한 후보도 기록하세요.</p>
+      <h3>2. 근거 자료를 종합하고 분석하세요</h3>
+      <p>사업보고서, 재무제표, 산업·시장 통계 등 공개 자료의 출처와 기간, 단위를 밝히세요. 지표마다 산식과 분모, 비교 기준(연도, 경쟁사, 업계 평균)을 정하고 핵심 문제와 연결되는 표·그래프로 현황과 원인을 진단하세요. 관찰된 사실과 원인에 대한 가설은 구분해서 쓰세요.</p>
+      <h3>3. 핵심 수치 3건 이상을 검증하세요</h3>
+      <p>결론과 전략을 뒷받침하는 핵심 수치를 <strong>원문 대조 또는 직접 재계산</strong>으로 확인하세요. 수치마다 <strong>원문 위치나 계산식, 확인 절차, 결과, 수정 내용</strong>을 검증 기록에 남기세요. AI를 활용했다면 주요 프롬프트, 응답, 팀이 수정하거나 확인한 내용을 부록에 포함하세요.</p>
+      <h3>4. 해결전략과 실행계획을 제안하세요</h3>
+      <p>진단 결과에서 나온 <strong>전략 대안 2개 이상</strong>을 비교하고 우선 추진할 전략을 고르세요. 선택 근거, 기대효과와 이를 확인할 지표(KPI), 실행 단계와 일정, 예상되는 위험과 대응을 제시하세요. 자료로 확인할 수 없는 부분은 가정으로 명시하세요.</p>
+      <h3>5. 결과물을 시연하고 발표를 준비하세요</h3>
+      <p>분석표, 대시보드, 웹앱 등 결과물을 직접 보여 줄 수 있게 준비하세요. 발표는 <strong>문제 → 근거 → 해결전략 → 결과물 시연 → 한계와 개선</strong> 순으로 구성합니다. 실행 환경 문제에 대비해 화면 녹화나 스크린샷을 함께 준비하세요.</p>
+
+      <h2 id="submission">제출 및 발표 안내</h2>
+      <table aria-label="제출 및 발표 안내">
+        <thead><tr><th scope="col">구분</th><th scope="col">안내</th></tr></thead>
+        <tbody>
+          <tr><td>제출물</td><td><strong>팀 보고서(PDF), 발표자료, 분석자료(데이터·코드 또는 계산표)</strong>와 <strong>AI 활용 기록 부록</strong>을 제출합니다. 대시보드·웹앱을 만들었다면 열어 볼 수 있는 결과물 링크도 등록합니다. 핵심 수치 검증 기록은 보고서 부록에 포함합니다.</td></tr>
+          <tr><td>발표·평가 시스템</td><td><a href="final-showcase.html">발표·평가 시스템</a>에 이름과 학번으로 로그인해 <strong>조별로 자료를 업로드</strong>하세요. 업로드한 자료는 모든 수강생에게 공개됩니다. 제출 마감은 추후 안내합니다.</td></tr>
+          <tr><td><time datetime="2026-12-14">12월 14일(월)</time><br>조별 발표</td><td>문제, 근거, 해결전략을 설명하고 결과물을 시연합니다. 질의응답에서 판단 근거와 한계를 팀이 직접 설명합니다. 발표가 끝나면 다른 조 발표 평가와 팀원 동료평가를 시스템에서 제출합니다.</td></tr>
+          <tr><td><time datetime="2026-12-21">12월 21일(월)</time><br>종강</td><td>학기 수업을 마무리합니다.</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="rubric">평가 기준</h2>
+      <p>전체 성적은 <strong>중간 개인 보고서 30%, 기말 팀 프로젝트 30%, 출석 30%, 과제 및 기타 10%</strong>로 산정합니다.</p>
+      <p>기말 팀 프로젝트 30%는 <strong>산출물 20%</strong>와 <strong>조별 발표 10%</strong>로 반영합니다. 산출물 100점은 팀 공통 70점과 개인별 동료평가 30점으로 구성합니다.</p>
+      <table aria-label="기말 팀 프로젝트 산출물 평가 기준">
+        <thead><tr><th scope="col">평가 항목</th><th scope="col">배점</th><th scope="col">평가 기준</th></tr></thead>
+        <tbody>
+          <tr><td>문제 정의와 목표</td><td>12점</td><td>팀원 분석을 종합해 핵심 문제를 정하고, 의사결정자와 목표, 선정 이유가 분명하다.</td></tr>
+          <tr><td>근거 종합과 분석</td><td>15점</td><td>자료 출처·기간·단위가 명확하고, 지표와 비교 기준, 표·그래프가 문제 진단에 맞는다.</td></tr>
+          <tr><td>검증과 신뢰성</td><td>15점</td><td>핵심 수치 3건 이상을 원문 대조나 재계산으로 확인하고 그 기록을 남겼다.</td></tr>
+          <tr><td>해결전략과 실행계획</td><td>18점</td><td>대안을 비교해 근거에서 전략으로 이어지고, 기대효과·KPI·일정·위험이 실행 가능하게 제시되었다.</td></tr>
+          <tr><td>전달과 재현성</td><td>10점</td><td>보고서와 결과물이 읽기 쉽고, 다른 사람이 분석자료로 핵심 수치를 다시 확인할 수 있다.</td></tr>
+          <tr><td>동료평가</td><td>30점</td><td>각 팀원의 역할 수행, 분석과 결과물 기여, 협업을 개인별로 평가한다.</td></tr>
+          <tr class="rubric-total"><td>합계</td><td>100점</td><td>산출물 점수로 전체 성적의 20%에 반영합니다.</td></tr>
+        </tbody>
+      </table>
+      <p>다음 경우에는 각각 <strong>10점을 감점</strong>합니다. 검증하지 않은 AI 출력이나 출처를 밝히지 않은 수치를 핵심 근거로 사용한 경우, 보고서·발표자료의 핵심 수치가 제출한 분석자료와 일치하지 않는 경우, 제출한 파일이나 결과물 링크가 열리지 않는 경우입니다.</p>
+
+      <h3 id="presentation">조별 발표 · 100점 (전체 성적의 10%)</h3>
+      <table aria-label="조별 발표 평가 기준">
+        <thead><tr><th scope="col">평가 항목</th><th scope="col">배점</th><th scope="col">평가 기준</th></tr></thead>
+        <tbody>
+          <tr><td>문제와 결론 전달</td><td>20점</td><td>해결할 문제와 팀의 결론을 발표 앞부분에서 분명하게 제시했다.</td></tr>
+          <tr><td>근거 제시</td><td>20점</td><td>핵심 수치와 그래프의 출처, 비교 기준, 검증 결과를 보여 주었다.</td></tr>
+          <tr><td>해결전략의 설득력</td><td>20점</td><td>근거에서 전략으로 이어지는 논리와 실행 가능성을 설득력 있게 설명했다.</td></tr>
+          <tr><td>결과물 시연</td><td>20점</td><td>분석표·대시보드·웹앱 등 결과물을 직접 보여 주고 사용 방법을 설명했다.</td></tr>
+          <tr><td>질의응답</td><td>20점</td><td>질문에 판단 근거와 한계를 들어 팀이 직접 답했다.</td></tr>
+        </tbody>
+      </table>
+      <p>발표 점수는 교수자가 평가합니다. 수강생은 발표·평가 시스템에서 <strong>본인 조를 제외한 다른 조</strong>의 발표를 같은 다섯 항목으로 1~5점 평가하고 좋았던 점과 보완할 점을 남깁니다. 수강생 평가는 교수자 평가의 참고 자료로 활용합니다.</p>
+
+      <h3 id="peer-review">동료평가(Peer Review) · 개인별 30점</h3>
+      <p>팀원 각자가 <strong>본인을 제외한 모든 팀원</strong>을 개별 평가합니다. <time datetime="2026-12-14">12월 14일(월)</time> 조별 발표 후 <a href="final-showcase.html#evaluate">발표·평가 시스템의 평가 화면</a>에서 개별 제출하세요. 응답은 팀원에게 공개하지 않으며, 제출 기한은 추후 안내합니다.</p>
+      <table aria-label="동료평가 기준">
+        <thead><tr><th scope="col">항목</th><th scope="col">확인할 행동</th></tr></thead>
+        <tbody>
+          <tr><td>역할 수행</td><td>맡은 일을 일정에 맞춰 마치고 팀이 사용할 수 있는 결과를 공유했다.</td></tr>
+          <tr><td>분석과 결과물 기여</td><td>문제 정의, 자료 수집·정리, 분석, 검증, 전략 수립, 결과물 제작 또는 발표에 구체적으로 기여했다.</td></tr>
+          <tr><td>협업과 피드백</td><td>진행 상황을 공유하고 팀원의 의견이나 수정 요청에 대응했다.</td></tr>
+        </tbody>
+      </table>
+      <p>항목별로 <strong>0점(기여 없음), 1점(부분적으로 기여), 2점(충분히 기여)</strong> 중 하나를 선택하고, 팀원별로 판단 근거가 되는 작업이나 사례를 한 가지 이상 적으세요. 직접 확인할 근거가 부족한 항목은 ‘확인 어려움’으로 표시하세요.</p>
+      <p>유효한 평가 한 건의 6점 만점 합계에 5를 곱해 30점 만점으로 환산하고, 받은 환산 점수의 평균을 개인별 동료평가 점수로 반영합니다. 누락되었거나 근거가 부족한 평가, 평가자 간 판단 차이가 큰 경우에는 교수자가 역할 기록과 산출물을 확인해 점수를 확정합니다.</p>
+
+      <h2 id="checklist">제출 전 점검</h2>
+      <ul class="checklist-box">
+        <li>팀원 분석을 비교해 핵심 문제 1개와 의사결정자, 목표를 한 문장으로 정했다.</li>
+        <li>모든 자료의 출처, 기간, 단위를 밝히고 지표의 산식과 비교 기준을 적었다.</li>
+        <li>관찰된 사실과 원인 가설을 구분해 문제를 진단했다.</li>
+        <li>핵심 수치 3건 이상을 원문 대조나 재계산으로 확인하고 검증 기록을 남겼다.</li>
+        <li>전략 대안 2개 이상을 비교하고 기대효과·KPI·실행 일정·위험을 제시했다.</li>
+        <li>보고서와 발표자료의 수치를 분석자료와 다시 대조했다.</li>
+        <li>AI 활용 기록(주요 프롬프트, 응답, 팀의 확인·수정 내용)을 부록에 넣었다.</li>
+        <li>결과물 링크를 다른 기기에서 열어 보고, 시연용 화면 녹화나 스크린샷을 준비했다.</li>
+        <li>발표·평가 시스템에 팀 보고서, 발표자료, 분석자료, AI 활용 기록을 업로드했다.</li>
+        <li>12월 14일 발표 후 다른 조 발표 평가와 본인을 제외한 팀원별 동료평가를 시스템에 제출한다.</li>
+      </ul>
+    </article>
+  </main>
+  <footer class="footer"><span>경기대학교 응용통계전공 · Data Thinking Lab</span><a href="index.html">통계컨설팅의 이해 강의 홈</a></footer>
+  <script>
+    document.querySelector('#print-assignment').addEventListener('click', () => window.print());
+  </script>
+</body>
+</html>

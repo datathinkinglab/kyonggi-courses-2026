@@ -13,18 +13,19 @@ const CFG = {
   DRIVE_FOLDER: '통계컨설팅_기말발표_업로드',
   MAX_FILE_MB: 25,
   ALLOWED_EXT: ['pdf', 'pptx', 'ppt', 'key', 'ipynb', 'html', 'md', 'txt', 'csv', 'xlsx', 'docx', 'hwp', 'hwpx', 'zip', 'png', 'jpg', 'jpeg'],
-  // 자료 구분. 앞의 4개는 필수 제출물로 조별 제출 현황에 표시됩니다.
-  // ※ 기말 평가 기준이 확정되면 아래 구분·평가 항목을 바꾸고 다시 배포하세요. (평가를 받기 시작한 뒤에는 바꾸지 마세요)
+  // 자료 구분. REQUIRED_TYPES 는 필수 제출물로 조별 제출 현황에 표시됩니다.
+  // 기말과제 안내(docs/consulting/final-assignment.html)의 평가 기준과 맞춘 값입니다. 평가를 받기 시작한 뒤에는 바꾸지 마세요.
   MATERIAL_TYPES: ['발표자료', '팀 보고서', '분석자료', '결과물 링크', 'AI 활용 기록', '참고자료'],
   REQUIRED_TYPES: ['발표자료', '팀 보고서', '분석자료', 'AI 활용 기록'],
-  // 다른 조 발표 평가 항목 (항목당 1~5점) — 문제 → 근거 → 해결전략 → 시연 흐름 기준의 기본안
+  // 조별 발표 평가 항목 (기말과제 안내의 조별 발표 5개 항목, 항목당 1~5점)
+  // 학생 평가는 참고 자료, 관리자(교수) 평가는 '발표평가_집계'의 교수 평가 100점 환산으로 조별 발표 점수에 활용
   TEAM_SCALE: { min: 1, max: 5 },
   TEAM_CRITERIA: [
-    { label: '문제 정의', desc: '기업의 문제와 의사결정 목적, 대상이 분명한가' },
-    { label: '근거와 분석', desc: '자료 출처가 명확하고 분석 방법이 질문에 맞는가' },
-    { label: '검증과 신뢰성', desc: '핵심 수치를 원문 대조나 재계산으로 확인했는가' },
-    { label: '해결전략', desc: '분석 근거에서 실행 가능한 전략과 계획으로 이어지는가' },
-    { label: '전달과 시연', desc: '결과물을 보여 주고 한계와 질문에 명확히 답했는가' }
+    { label: '문제와 결론 전달', desc: '해결할 문제와 팀의 결론을 앞부분에서 분명하게 제시했는가' },
+    { label: '근거 제시', desc: '핵심 수치와 그래프의 출처, 비교 기준, 검증 결과를 보여 주었는가' },
+    { label: '해결전략의 설득력', desc: '근거에서 전략으로 이어지는 논리와 실행 가능성을 설명했는가' },
+    { label: '결과물 시연', desc: '분석표·대시보드·웹앱 등 결과물을 직접 보여 주고 사용 방법을 설명했는가' },
+    { label: '질의응답', desc: '질문에 판단 근거와 한계를 들어 팀이 직접 답했는가' }
   ],
   // 팀원 간 동료평가 항목 (항목당 0·1·2점, 합계 6점 × 5 = 30점)
   PEER_CRITERIA: ['역할 수행', '분석·결과물 기여', '협업·피드백'],
@@ -44,8 +45,15 @@ const CFG = {
   ADMIN_ID: 'admin'
 };
 
-// 조 편성은 '명단' 시트에 직접 입력하거나, 중간고사 성적을 붙여넣은 뒤 메뉴의 '명단 가져오기'로 채웁니다.
-const ROSTER_SEED = [];
+// 최종 조 편성 (2026-12-01 확정, 5개 조 17명). 형식: [조, '이름', '학번'] — 각 조 첫 줄이 조장
+// setup 때 빈 명단에 들어가며, 이미 명단이 있으면 메뉴 '조 편성 적용'으로 반영합니다.
+const ROSTER_SEED = [
+  [1, '임혜진', '202211317'], [1, '김도빈', '202211140'], [1, '염수민', '202211254'], [1, '최세현', '202211362'],
+  [2, '정혜민', '202311254'], [2, '박수용', '202211215'], [2, '이예진', '202211293'],
+  [3, '조도현', '202110710'], [3, '김나연', '202211137'], [3, '김윤서', '202211167'], [3, '김진현', '202111199'],
+  [4, '김승범', '202311055'], [4, '이재현', '202111330'], [4, '유현채', '202411157'],
+  [5, '이정민', '202111331'], [5, '유경민', '202111214'], [5, '송인준', '202014114']
+];
 
 const HEADERS = {
   '명단': ['조', '이름', '학번'],
@@ -63,10 +71,11 @@ const HEADERS = {
     '① 분석 질문과 개인 관점 (10)', '② 기업·산업 이해 (10)', '③ 자료 출처와 정리의 타당성 (20)', '④ 분석과 현황 진단 (25)',
     '⑤ 수치 검증과 재현 가능성 (15)', '⑥ 전달력·문제 후보·피드백 반영 (15)', '⑦ AI 활용 기록과 개인 수행 내용 (5)',
     '원점수 (100)', '감점률', '최종점수 (100)', '순위', '피드백 (강점 / 보완)', '※ 교수자 확인 필요', '항목별 상세 피드백'],
-  // 기말고사: 기본안. 기말 평가 기준이 확정되면 머리글만 바꾸면 됩니다 (설치 안내서의 머리글 규칙 참고)
+  // 기말고사: 기말과제 안내의 평가 기준. 산출물 100(팀 공통 70 + 동료평가 30) → 20%, 조별 발표 100 → 10%
+  // 기말 최종점수(30) = 산출물 원점수 × 0.2 + 조별 발표 × 0.1
   '기말고사': ['학번', '이름', '조',
-    '① 문제 정의와 목표 (15)', '② 자료와 분석 근거 (25)', '③ 검증과 재현 가능성 (15)', '④ 해결전략과 실행계획 (25)', '⑤ 발표·시연과 질의응답 (20)',
-    '원점수 (100)', '감점', '최종점수 (100)', '피드백', '※ 동료평가 참고 (30)', '※ 교수자 메모'],
+    '① 문제 정의와 목표 (12)', '② 근거 종합과 분석 (15)', '③ 검증과 신뢰성 (15)', '④ 해결전략과 실행계획 (18)', '⑤ 전달과 재현성 (10)', '⑥ 동료평가 (30)',
+    '감점', '산출물 원점수 (100)', '조별 발표 (100)', '기말 최종점수 (30)', '피드백', '※ 교수자 메모'],
   '성적열람기록': ['시각', '학번', '이름', '조회 결과']
 };
 
@@ -87,6 +96,7 @@ function onOpen() {
     .addItem('초기 설정 (최초 1회)', 'setup')
     .addItem('집계 갱신', 'refreshSummary')
     .addSeparator()
+    .addItem('조 편성 적용 (코드의 최종 조 편성)', 'applyRosterSeed')
     .addItem('명단 가져오기 (중간고사 시트 기준)', 'importRoster')
     .addItem('명단 학번 채우기 (중간고사 시트 기준)', 'fillStudentIds')
     .addItem('성적 시트 점검', 'checkGrades')
@@ -107,7 +117,7 @@ function setup() {
   });
   const roster = ss.getSheetByName(CFG.SHEETS.ROSTER);
   roster.getRange('C:C').setNumberFormat('@');
-  if (roster.getLastRow() < 2 && ROSTER_SEED.length) roster.getRange(2, 1, ROSTER_SEED.length, 2).setValues(ROSTER_SEED);
+  if (roster.getLastRow() < 2 && ROSTER_SEED.length) roster.getRange(2, 1, ROSTER_SEED.length, 3).setValues(ROSTER_SEED);
   // 설정: 빠진 항목만 추가 (이미 운영 중인 시트에 다시 실행해도 안전)
   const st = ss.getSheetByName(CFG.SHEETS.SETTINGS);
   const have = rows_(CFG.SHEETS.SETTINGS).map(function (r) { return norm_(r['항목']); });
@@ -727,6 +737,36 @@ function checkGrades() {
   const noSid = roster.filter(function (m) { return !m.sid; }).map(function (m) { return m.name; });
   if (noSid.length) msg.push('[명단] 학번이 비어 로그인할 수 없는 학생: ' + noSid.join(', '));
   try { SpreadsheetApp.getUi().alert(msg.join('\n\n')); } catch (e) { Logger.log(msg.join('\n\n')); }
+  return msg;
+}
+
+/**
+ * ROSTER_SEED(최종 조 편성)를 이미 만들어진 명단에 반영합니다.
+ * 학번이 같은 행은 조·이름을 고치고, 학번이 비어 있고 이름이 같은 행은 학번을 채우며, 없는 학생은 추가합니다.
+ * 조 편성에 없는 기존 명단 행은 지우지 않고 안내만 합니다.
+ */
+function applyRosterSeed() {
+  const rs = sh_(CFG.SHEETS.ROSTER);
+  rs.getRange('C:C').setNumberFormat('@');
+  const v = rs.getDataRange().getValues();
+  const used = {}, changed = [], added = [];
+  ROSTER_SEED.forEach(function (seed) {
+    const team = seed[0], name = seed[1], sid = seed[2];
+    let row = -1;
+    for (let i = 1; i < v.length; i++) if (sid_(v[i][2]) === sid) { row = i; break; }
+    if (row < 0) for (let i = 1; i < v.length; i++) if (!sid_(v[i][2]) && norm_(v[i][1]) === name && !used[i]) { row = i; break; }
+    if (row < 0) { added.push([team, name, sid]); return; }
+    used[row] = true;
+    if (String(v[row][0]) !== String(team) || norm_(v[row][1]) !== name || sid_(v[row][2]) !== sid) {
+      rs.getRange(row + 1, 1, 1, 3).setValues([[team, name, sid]]); changed.push(name);
+    }
+  });
+  if (added.length) rs.getRange(Math.max(rs.getLastRow(), 1) + 1, 1, added.length, 3).setValues(added);
+  const extra = [];
+  for (let i = 1; i < v.length; i++) if (!used[i] && norm_(v[i][1])) extra.push(norm_(v[i][1]) + (v[i][0] ? '(' + v[i][0] + '조)' : ''));
+  const msg = ['조 편성 적용: 추가 ' + added.length + '명, 수정 ' + changed.length + '명.'];
+  if (extra.length) msg.push('조 편성에 없는 명단 행 ' + extra.length + '개(지우지 않음): ' + extra.join(', '));
+  try { SpreadsheetApp.getUi().alert(msg.join('\n\n')); } catch (e) { Logger.log(msg.join('\n')); }
   return msg;
 }
 
