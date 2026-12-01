@@ -524,6 +524,10 @@ function gradeCols_(header) {
     else if (k === '학번') c.kind = 'sid';
     else if (k === '이름' || k === '성명') c.kind = 'name';
     else if (/^※/.test(t) || /교수자|비공개|메모/.test(t) || GRADE_HIDE.indexOf(k) >= 0) c.kind = 'hidden';
+    else if (/^[①-⑳]/.test(t) && /\(\s*\d+(?:\.\d+)?\s*점?\s*\)\s*$/.test(t)) {   // ①②… 로 시작하고 (만점)으로 끝나면 이름에 '피드백'·'반영'이 있어도 항목 점수
+      const m = t.match(/\(\s*(\d+(?:\.\d+)?)\s*점?\s*\)\s*$/);
+      c.kind = 'item'; c.max = Number(m[1]); c.label = t.slice(0, m.index).trim();
+    }
     else if (/피드백/.test(t)) c.kind = 'feedback';
     else if (/감점/.test(t)) { c.kind = 'deduct'; c.rate = /률|율|%/.test(t); }
     else {
