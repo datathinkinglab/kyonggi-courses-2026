@@ -324,6 +324,13 @@ dialog form{padding:12px 22px calc(24px + env(safe-area-inset-bottom))}
   .foot{padding:40px 0 0}
 }
 
+/* 첫 화면 로그인 */
+.login-wrap{max-width:440px;margin:0 auto;padding-top:8px}
+.login-card{background:#fff;border:1px solid var(--line);border-radius:26px;padding:24px 22px;box-shadow:0 14px 32px rgba(29,74,90,.10)}
+.login-card>*+*{margin-top:14px}
+.login-card .pill-btn{width:100%;justify-content:center}
+.login-note{color:var(--ink3);font-size:13px;line-height:1.6;margin:14px 4px 0}
+@media (min-width:880px){.login-wrap{padding-top:40px}}
 </style>
 </head>
 <body>
@@ -333,7 +340,7 @@ dialog form{padding:12px 22px calc(24px + env(safe-area-inset-bottom))}
   <div class="crumb"><a href="index.html" id="crumbName"></a> · 기말 프로젝트</div>
   <div class="who" id="who"></div>
 </header>
-<main id="app"><div class="skel">불러오는 중…</div></main>
+<main id="app"></main>
 <div class="foot">경기대학교 응용통계전공 · Data Thinking Lab</div>
 </div>
 <nav class="tabbar" id="nav" aria-label="메뉴">
@@ -429,10 +436,10 @@ async function api(action, data) {
 
 /* ───────── 세션 ───────── */
 function saveSession() { try { S.token ? sessionStorage.setItem(TOKEN_KEY, S.token) : sessionStorage.removeItem(TOKEN_KEY); } catch (e) { } }
-function logout(silent) { S.token = null; S.me = null; S.grades = null; S.mine = { teamEvals: {}, peerEvals: {} }; saveSession(); renderWho(); if (!silent) { toast('로그아웃했습니다.'); render(); } }
+function logout(silent) { S.token = null; S.me = null; S.grades = null; S.mine = { teamEvals: {}, peerEvals: {} }; saveSession(); renderWho(); resetLoginView(); if (!silent) toast('로그아웃했습니다.'); render(); }
 function renderWho() {
   const w = $('#who'); w.replaceChildren();
-  if (!S.me) { w.append(h('button', { class: 'avatar', 'aria-label': '로그인', onclick: () => openLogin() }, ico('user', 20))); return; }
+  if (!S.me) return;
   const menu = h('div', { class: 'menu', hidden: true },
     h('div', { class: 'mh' }, h('b', null, S.me.name), h('span', null, S.me.team ? S.me.team + '조' : '조 미배정')),
     h('button', { onclick: () => { menu.hidden = true; location.hash = '#grades'; } }, '내 성적 보기'),
@@ -451,16 +458,59 @@ $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = $('#lgGo'); btn.disabled = true; $('#lgErr').textContent = '';
   try {
-    const r = await api('login', { name: $('#lgName').value, sid: $('#lgSid').value });
-    S.token = r.token; S.me = r.me; S.mine = r.mine; saveSession();
-    $('#lgSid').value = ''; $('#loginDlg').close(); renderWho(); render(); toast(S.me.name + '님, 확인되었습니다.');
+    await doLogin($('#lgName').value, $('#lgSid').value);
+    $('#lgSid').value = ''; $('#loginDlg').close();
     if (loginResolve) loginResolve(true);
   } catch (err) { $('#lgErr').textContent = err.message; }
   btn.disabled = false;
 });
 
+async function doLogin(name, sid) {
+  const r = await api('login', { name, sid });
+  S.token = r.token; S.me = r.me; S.mine = r.mine; saveSession(); renderWho();
+  render(); toast(S.me.name + '님, 확인되었습니다.');
+}
+
+/* ───────── 화면: 첫 화면 로그인 ───────── */
+let loginView = null;
+function viewLogin() {
+  if (loginView) return loginView;
+  const name = h('input', { type: 'text', id: 'pgName', autocomplete: 'name', maxlength: 30, required: true, placeholder: '예: 홍길동' });
+  const sid = h('input', { type: 'password', id: 'pgSid', inputmode: 'numeric', autocomplete: 'off', maxlength: 20, required: true, placeholder: '학번 숫자' });
+  const err = h('p', { class: 'err', role: 'alert' });
+  const btn = h('button', { class: 'pill-btn big', type: 'submit' }, '로그인');
+  const form = h('form', { class: 'login-card', novalidate: true, onsubmit: async e => {
+    e.preventDefault(); err.textContent = '';
+    if (!name.value.trim()) { err.textContent = '이름을 입력해 주세요.'; name.focus(); return; }
+    if (!sid.value.trim()) { err.textContent = '학번을 입력해 주세요.'; sid.focus(); return; }
+    btn.disabled = true; btn.textContent = '확인 중…';
+    try { await doLogin(name.value, sid.value); sid.value = ''; }
+    catch (x) { err.textContent = x.message; }
+    btn.disabled = false; btn.textContent = '로그인';
+  } },
+    h('div', null, h('label', { class: 'f', for: 'pgName' }, '이름'), name),
+    h('div', null, h('label', { class: 'f', for: 'pgSid' }, '학번'), sid),
+    err, btn);
+  loginView = h('div', { class: 'login-wrap' },
+    h('div', { class: 'greet' }, h('small', null, '2026학년도 2학기 · ' + COURSE.name),
+      h('h1', null, '기말 발표·', h('em', null, '성적 확인'))),
+    h('p', { class: 'lead' }, '이름과 학번으로 로그인하면 조별 발표자료 확인, 자료 등록, 평가 참여, 내 성적·피드백 확인을 이용할 수 있습니다.'),
+    form,
+    h('p', { class: 'login-note' }, '학번은 화면에 표시되지 않습니다. 공용 기기에서는 사용 후 꼭 로그아웃해 주세요.', h('br'),
+      '로그인이 되지 않으면 담당 교수에게 이메일(' + CONTACT_EMAIL + ')로 학번과 이름을 적어 문의해 주세요.'));
+  return loginView;
+}
+function resetLoginView() {
+  if (!loginView) return;
+  loginView.querySelectorAll('input').forEach(i => i.value = '');
+  loginView.querySelector('.err').textContent = '';
+}
+
 /* ───────── 데이터 ───────── */
 async function load() { S.boot = await api('bootstrap'); renderSteps(); }
+let bootP = null;
+function ensureBoot() { if (!bootP) bootP = load().catch(e => { bootP = null; throw e; }); return bootP; }
+const loadErr = e => h('div', { class: 'notice warn', style: 'margin-top:20px' }, '자료를 불러오지 못했습니다. 잠시 후 새로고침해 주세요. (' + e.message + ')');
 const team = n => S.boot.teams.find(t => t.team === Number(n));
 function renderSteps() { }
 const isWide = () => window.matchMedia('(min-width:880px)').matches;
@@ -811,7 +861,13 @@ function viewGrades() {
 
 /* ───────── 라우팅 ───────── */
 function render() {
-  if (!S.boot) return;
+  $('#nav').style.display = S.me ? '' : 'none';
+  if (!S.me) { $('#app').replaceChildren(viewLogin()); return; }
+  if (!S.boot) {
+    $('#app').replaceChildren(h('div', { class: 'skel' }, '자료를 불러오는 중…'));
+    ensureBoot().then(render, e => { if (S.me && !S.boot) $('#app').replaceChildren(loadErr(e)); });
+    return;
+  }
   const hash = location.hash.replace('#', '') || 'home';
   const m = hash.match(/^team-(\d+)$/);
   const v = m ? 'teams' : (['home', 'teams', 'schedule', 'submit', 'evaluate', 'grades'].indexOf(hash) >= 0 ? hash : 'home');
@@ -858,14 +914,16 @@ const Mock = (() => {
     return;
   }
   renderWho();
-  try {
-    await load();
-    let tok = null; try { tok = sessionStorage.getItem(TOKEN_KEY); } catch (e) { }
-    if (tok) { S.token = tok; try { const r = await api('me'); S.me = r.me; S.mine = r.mine; } catch (e) { S.token = null; saveSession(); } renderWho(); }
-    render();
-  } catch (e) {
-    $('#app').replaceChildren(h('div', { class: 'notice warn', style: 'margin-top:20px' }, '자료를 불러오지 못했습니다. 잠시 후 새로고침해 주세요. (' + e.message + ')'));
+  ensureBoot().catch(() => { });   // 로그인하는 동안 뒤에서 미리 불러오기
+  let tok = null; try { tok = sessionStorage.getItem(TOKEN_KEY); } catch (e) { }
+  if (tok) {
+    $('#nav').style.display = 'none';
+    $('#app').replaceChildren(h('div', { class: 'skel' }, '로그인 정보를 확인하는 중…'));
+    S.token = tok;
+    try { const r = await api('me'); S.me = r.me; S.mine = r.mine; } catch (e) { S.token = null; S.me = null; saveSession(); }
+    renderWho();
   }
+  render();
 })();
 </script>
 </body>
