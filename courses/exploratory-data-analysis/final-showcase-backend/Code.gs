@@ -37,7 +37,10 @@ const CFG = {
     { key: 'mid', sheet: '중간고사', label: '중간고사', weight: '개인 과제 · 40%', setting: '중간성적공개' },
     { key: 'fin', sheet: '기말고사', label: '기말고사', weight: '팀 프로젝트 · 60%', setting: '기말성적공개' }
   ],
-  LOGIN_HOURS: 12
+  LOGIN_HOURS: 12,
+  // 관리자 로그인: 이름 칸에 ADMIN_ID, 학번 칸에 관리자 비밀번호.
+  // 비밀번호는 공개 저장소에 올라가지 않도록 코드가 아닌 스크립트 속성(ADMIN_PW)에 저장합니다 → 메뉴 '관리자 비밀번호 설정'
+  ADMIN_ID: 'admin'
 };
 
 const ROSTER_SEED = [
@@ -94,6 +97,8 @@ function onOpen() {
     .addSeparator()
     .addItem('명단 학번 채우기 (중간고사 시트 기준)', 'fillStudentIds')
     .addItem('성적 시트 점검', 'checkGrades')
+    .addSeparator()
+    .addItem('관리자 비밀번호 설정', 'setAdminPassword')
     .addToUi();
 }
 
@@ -219,11 +224,42 @@ function secret_() {
   return s;
 }
 
+/** 메뉴: 관리자 비밀번호 설정 (스크립트 속성에만 저장, 시트·코드에는 남지 않음) */
+function setAdminPassword() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('관리자 비밀번호 설정', "사이트 로그인 화면의 이름 칸에 '" + CFG.ADMIN_ID + "', 학번 칸에 이 비밀번호를 넣으면 관리자로 로그인합니다.\n새 비밀번호를 입력하세요.", ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const pw = String(r.getResponseText() || '').trim();
+  if (pw.length < 4) { ui.alert('비밀번호는 4자 이상이어야 합니다.'); return; }
+  PropertiesService.getScriptProperties().setProperty('ADMIN_PW', pw);
+  ui.alert('관리자 비밀번호를 저장했습니다. 웹 앱을 다시 배포할 필요는 없습니다.');
+}
+
+function adminUser_() { return { admin: true, sid: CFG.ADMIN_ID, name: '관리자', team: null }; }
+
+function adminLogin_(r) {
+  const cache = CacheService.getScriptCache(), key = 'fail_admin';
+  const fails = Number(cache.get(key) || 0);
+  if (fails >= 5) throw new Error('입력 오류가 반복되어 10분간 잠겼습니다. 잠시 후 다시 시도해 주세요.');
+  const pw = PropertiesService.getScriptProperties().getProperty('ADMIN_PW');
+  if (!pw) throw new Error("관리자 비밀번호가 아직 설정되지 않았습니다. 시트 메뉴 '기말발표 관리 > 관리자 비밀번호 설정'에서 설정해 주세요.");
+  const given = String(r.sid == null ? '' : r.sid).trim();
+  const a = Utilities.computeHmacSha256Signature(given, secret_()), b = Utilities.computeHmacSha256Signature(pw, secret_());
+  if (Utilities.base64Encode(a) !== Utilities.base64Encode(b)) {
+    cache.put(key, String(fails + 1), 600);
+    throw new Error('관리자 아이디 또는 비밀번호가 올바르지 않습니다.');
+  }
+  cache.remove(key);
+  const u = adminUser_(), body = u.sid + '.' + Date.now();
+  return { token: body + '.' + sign_(body), me: pub_(u), mine: { teamEvals: {}, peerEvals: {} } };
+}
+
 function sign_(sid) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(sid, secret_())); }
 
 function login_(r) {
   const name = norm_(r.name), sid = norm_(r.sid);
   if (!name || !sid) throw new Error('이름과 학번을 모두 입력해 주세요.');
+  if (name.toLowerCase() === CFG.ADMIN_ID) return adminLogin_(r);
   const cache = CacheService.getScriptCache();
   const key = 'fail_' + Utilities.base64EncodeWebSafe(name).slice(0, 60);
   const fails = Number(cache.get(key) || 0);
@@ -247,12 +283,13 @@ function auth_(token) {
   const body = p[0] + '.' + p[1];
   if (sign_(body) !== p[2]) throw new Error('로그인 정보가 올바르지 않습니다. 다시 로그인해 주세요.');
   if (!(Date.now() - Number(p[1]) < CFG.LOGIN_HOURS * 3600 * 1000)) throw new Error('로그인 시간이 지났습니다. 다시 로그인해 주세요.');
+  if (p[0] === CFG.ADMIN_ID) return adminUser_();
   const u = roster_().filter(function (x) { return x.sid && x.sid === p[0]; })[0];
   if (!u) throw new Error('명단에서 찾을 수 없습니다. 다시 로그인해 주세요.');
   return u;
 }
 
-function pub_(u) { return { name: u.name, team: u.team }; }
+function pub_(u) { return u.admin ? { name: u.name, team: null, admin: true } : { name: u.name, team: u.team }; }
 
 /** 본인이 이미 제출한 평가 (본인에게만 반환) */
 function mine_(u) {
@@ -330,7 +367,7 @@ function teamAverages_() {
 /* ───────────── 조 정보 · 자료 ───────────── */
 
 function needOpen_(flag, label) { if (!settings_()[flag]) throw new Error(label + ' 기간이 아닙니다.'); }
-function needTeam_(u) { if (!u.team) throw new Error('조 배정 정보가 없습니다. 담당 교수에게 문의해 주세요.'); }
+function needTeam_(u) { if (u.admin) throw new Error('관리자 계정은 자료 등록·평가에 참여하지 않습니다.'); if (!u.team) throw new Error('조 배정 정보가 없습니다. 담당 교수에게 문의해 주세요.'); }
 
 function url_(u, required) {
   const t = String(u || '').trim();
@@ -612,6 +649,7 @@ function examResult_(ex, sheet, row, withStats) {
 }
 
 function grades_(u) {
+  if (u.admin) return { grades: [] };   // 관리자는 본인 성적이 없음 (전체 성적은 시트에서 확인)
   const st = settings_();
   const out = CFG.EXAMS.map(function (ex) {
     const base = { key: ex.key, label: ex.label, weight: ex.weight };

@@ -441,8 +441,8 @@ function renderWho() {
   const w = $('#who'); w.replaceChildren();
   if (!S.me) return;
   const menu = h('div', { class: 'menu', hidden: true },
-    h('div', { class: 'mh' }, h('b', null, S.me.name), h('span', null, S.me.team ? S.me.team + '조' : '조 미배정')),
-    h('button', { onclick: () => { menu.hidden = true; location.hash = '#grades'; } }, '내 성적 보기'),
+    h('div', { class: 'mh' }, h('b', null, S.me.name), h('span', null, S.me.admin ? '관리자 계정' : S.me.team ? S.me.team + '조' : '조 미배정')),
+    S.me.admin ? null : h('button', { onclick: () => { menu.hidden = true; location.hash = '#grades'; } }, '내 성적 보기'),
     h('button', { onclick: () => { menu.hidden = true; logout(); } }, '로그아웃'));
   const btn = h('button', { class: 'avatar on', 'aria-label': S.me.name + ' 메뉴', onclick: e => { e.stopPropagation(); menu.hidden = !menu.hidden; } }, S.me.name.slice(0, 1));
   w.append(btn, menu);
@@ -477,6 +477,12 @@ function viewLogin() {
   if (loginView) return loginView;
   const name = h('input', { type: 'text', id: 'pgName', autocomplete: 'name', maxlength: 30, required: true, placeholder: '예: 홍길동' });
   const sid = h('input', { type: 'password', id: 'pgSid', inputmode: 'numeric', autocomplete: 'off', maxlength: 20, required: true, placeholder: '학번 숫자' });
+  const sidLabel = h('label', { class: 'f', for: 'pgSid' }, '학번');
+  name.addEventListener('input', () => {
+    const adm = name.value.trim().toLowerCase() === 'admin';
+    sidLabel.textContent = adm ? '관리자 비밀번호' : '학번';
+    sid.setAttribute('inputmode', adm ? 'text' : 'numeric'); sid.placeholder = adm ? '비밀번호' : '학번 숫자';
+  });
   const err = h('p', { class: 'err', role: 'alert' });
   const btn = h('button', { class: 'pill-btn big', type: 'submit' }, '로그인');
   const form = h('form', { class: 'login-card', novalidate: true, onsubmit: async e => {
@@ -489,7 +495,7 @@ function viewLogin() {
     btn.disabled = false; btn.textContent = '로그인';
   } },
     h('div', null, h('label', { class: 'f', for: 'pgName' }, '이름'), name),
-    h('div', null, h('label', { class: 'f', for: 'pgSid' }, '학번'), sid),
+    h('div', null, sidLabel, sid),
     err, btn);
   loginView = h('div', { class: 'login-wrap' },
     h('div', { class: 'greet' }, h('small', null, '2026학년도 2학기 · ' + COURSE.name),
@@ -502,7 +508,7 @@ function viewLogin() {
 }
 function resetLoginView() {
   if (!loginView) return;
-  loginView.querySelectorAll('input').forEach(i => i.value = '');
+  loginView.querySelectorAll('input').forEach(i => { i.value = ''; i.dispatchEvent(new Event('input')); });
   loginView.querySelector('.err').textContent = '';
 }
 
@@ -668,6 +674,7 @@ function viewTeam(n) {
 }
 
 /* ───────── 화면: 자료 등록 ───────── */
+const adminNote = what => h('div', { class: 'notice' }, '관리자 계정은 ' + what + '에 참여하지 않습니다. 조별 자료는 홈의 조별 발표에서, 제출 내용과 성적은 구글 시트에서 확인하세요.');
 function needLogin(what) {
   return h('section', { class: 'teal-card', style: 'text-align:center;padding:34px 22px' },
     h('div', { style: 'position:relative;z-index:1;font-weight:700;font-size:16px;margin-bottom:18px' }, what, h('br'), '이름과 학번으로 본인 확인이 필요해요'),
@@ -677,6 +684,7 @@ function field(label, input, hint, full) { return h('div', { class: full ? 'full
 function viewSubmit() {
   const head = [h('div', { class: 'greet' }, h('small', null, '우리 조'), h('h1', null, '발표자료를 ', h('em', null, '등록'), '해요')), h('p', { class: 'lead' }, '프로젝트 정보와 발표자료, 참고자료, 결과물 링크를 등록합니다. 등록한 내용은 모든 수강생에게 공개됩니다.')];
   if (!S.me) return h('div', null, head, needLogin('자료를 등록하려면'));
+  if (S.me.admin) return h('div', null, head, adminNote('자료 등록'));
   if (!S.me.team || !team(S.me.team)) return h('div', null, head, h('div', { class: 'notice warn' }, '조 배정 정보가 없어 자료를 등록할 수 없습니다. 담당 교수에게 문의해 주세요.'));
   const t = team(S.me.team), open = S.boot.settings.upload, i = t.info;
 
@@ -812,6 +820,7 @@ function peerEvalPanel() {
 function viewEvaluate() {
   const head = [h('div', { class: 'greet' }, h('small', null, '발표 이후'), h('h1', null, '발표와 기여를 ', h('em', null, '평가'), '해요')), h('p', { class: 'lead' }, '다른 조의 발표를 평가하고, 우리 조 팀원의 기여를 평가합니다.')];
   if (!S.me) return h('div', null, head, needLogin('평가에 참여하려면'));
+  if (S.me.admin) return h('div', null, head, adminNote('평가'));
   if (!S.me.team || !team(S.me.team)) return h('div', null, head, h('div', { class: 'notice warn' }, '조 배정 정보가 없어 평가에 참여할 수 없습니다. 담당 교수에게 문의해 주세요.'));
   const tab = (k, label) => h('button', { class: S.evalTab === k ? 'on' : null, onclick: () => { S.evalTab = k; render(); } }, label);
   return h('div', { class: S.evalTab === 'team' ? 'narrow' : null }, head,
@@ -849,6 +858,7 @@ function gradeCard(g) {
 function viewGrades() {
   const head = [h('div', { class: 'greet' }, h('small', null, S.me ? S.me.name + '님의' : '중간·기말'), h('h1', null, '성적과 ', h('em', null, '피드백'))), h('p', { class: 'lead' }, '본인의 점수와 피드백만 표시됩니다. 공용 기기에서는 확인 후 꼭 로그아웃해 주세요.')];
   if (!S.me) return h('div', null, head, needLogin('성적을 확인하려면'));
+  if (S.me.admin) return h('div', null, head, h('div', { class: 'notice' }, '관리자 계정에는 본인 성적이 없습니다. 학생 성적은 구글 시트의 중간고사·기말고사 시트에서 확인하세요. 학생 화면을 미리 보려면 주소 끝에 ?demo=1 을 붙여 데모 모드로 확인할 수 있습니다.'));
   const box = h('div', null, h('div', { class: 'skel' }, '성적을 불러오는 중…'));
   const draw = () => box.replaceChildren(...S.grades.map(gradeCard),
     h('p', { class: 'muted', style: 'margin-top:4px' }, '점수나 피드백에 대한 질문은 담당 교수에게 이메일(' + CONTACT_EMAIL + ')로 보내 주세요. 메일에 학번과 이름, 해당 시험을 적어 주세요.'));
@@ -881,7 +891,7 @@ window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); }
 const Mock = (() => {
   const D = COURSE.demo, R = D.roster, types = D.types, crit = D.criteria;
   const db = { info: JSON.parse(JSON.stringify(D.info)), mats: JSON.parse(JSON.stringify(D.mats)), te: {}, pe: {} };
-  const who = tok => { const r = R.find(x => x[1] === tok); if (!r) throw new Error('로그인이 필요합니다.'); return { name: r[1], team: r[0] }; };
+  const who = tok => { if (tok === '__admin') return { name: '관리자', team: null, admin: true }; const r = R.find(x => x[1] === tok); if (!r) throw new Error('로그인이 필요합니다.'); return { name: r[1], team: r[0] }; };
   const mine = u => ({ teamEvals: Object.assign({}, db.te[u.name]), peerEvals: Object.assign({}, db.pe[u.name]) });
   const now = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
   const A = {
@@ -890,7 +900,8 @@ const Mock = (() => {
       R.forEach(([t, n]) => { (teams[t] = teams[t] || { team: t, members: [], info: db.info[t] || {}, materials: db.mats.filter(m => m.team === t) }).members.push(n); });
       return { course: COURSE.name, teams: Object.values(teams), exams: D.grades.map(g => ({ key: g.key, label: g.label, weight: g.weight, open: g.open })), settings: { upload: true, teamEval: true, peerEval: true, results: false, mid: true, fin: false }, types, required: D.required, criteria: crit, maxFileMb: 25, allowedExt: ['pdf', 'pptx', 'ppt', 'key', 'ipynb', 'html', 'md', 'txt', 'csv', 'xlsx', 'docx', 'hwp', 'hwpx', 'zip', 'png', 'jpg', 'jpeg'] };
     },
-    login(r) { const n = String(r.name || '').replace(/\s/g, ''); if (!R.find(x => x[1] === n) || !String(r.sid || '').trim()) throw new Error('이름 또는 학번이 명단과 일치하지 않습니다.'); const u = who(n); return { token: n, me: u, mine: mine(u) }; },
+    login(r) { if (String(r.name || '').trim().toLowerCase() === 'admin') { if (!String(r.sid || '').trim()) throw new Error('비밀번호를 입력해 주세요.'); return { token: '__admin', me: { name: '관리자', team: null, admin: true }, mine: { teamEvals: {}, peerEvals: {} } }; }
+      const n = String(r.name || '').replace(/\s/g, ''); if (!R.find(x => x[1] === n) || !String(r.sid || '').trim()) throw new Error('이름 또는 학번이 명단과 일치하지 않습니다.'); const u = who(n); return { token: n, me: u, mine: mine(u) }; },
     me(r) { const u = who(r.token); return { me: u, mine: mine(u) }; },
     saveTeamInfo(r) { const u = who(r.token); db.info[u.team] = { title: r.title, summary: r.summary, dataSource: r.dataSource, github: r.github }; },
     addLink(r) { const u = who(r.token); if (!/^https?:\/\/\S+$/i.test(r.url || '')) throw new Error('주소는 http:// 또는 https:// 로 시작해야 합니다.'); db.mats.push({ id: 'm' + Date.now(), team: u.team, type: r.type, kind: '링크', title: r.title, desc: r.desc, url: r.url, fileId: '', fileName: '', by: u.name, at: now() }); },
