@@ -16,7 +16,7 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbxwsEEQF0fnRdftbXugQ728sOCPOp2-YlOpar0JQeGJv_lPLLIuYmgd4nYQ68hlnGLQ/exec';
 const CONTACT_EMAIL = 'lee.seungmook@gmail.com';
 /* 과목별 설정 — 화면 문구, 일정, 데모(미리보기) 예시 데이터 */
-const COURSE = {"key": "eda", "name": "자료탐색방법론", "hero": ["질문하고 검증한 결과를", "함께 발표", "해요"], "guide": {"href": "final-assignment.html", "label": "기말과제 안내"}, "form": {"titlePh": "예: 평일과 주말의 지하철 승차 인원은 어떻게 다른가", "summaryPh": "탐색 질문과 핵심 결과를 2~3문장으로", "srcLabel": "데이터 출처", "srcPh": "제공기관, 자료명, 다운로드 날짜"}, "weeks": ["2026-11-23", "2026-12-21"], "milestones": [{"date": "2026-12-07", "when": "12/7 월", "title": "발표자료·노트북 등록", "sub": "조별로 필수 제출물과 참고자료를 올립니다", "flag": "upload", "a": "등록 가능", "b": "등록 마감", "href": "#submit"}, {"date": "2026-12-14", "when": "12/14 월", "title": "최종 발표와 질의응답", "sub": "다른 조 발표를 5개 항목으로 평가합니다", "flag": "teamEval", "a": "평가 진행 중", "b": "발표 후 오픈", "href": "#evaluate"}, {"date": "2026-12-14", "when": "발표 후", "title": "팀원 동료평가", "sub": "우리 조 팀원의 기여를 개별 제출합니다", "flag": "peerEval", "a": "진행 중", "b": "발표 후 오픈", "href": "#evaluate"}], "demo": {"roster": [[1, "김도빈"], [1, "최세현"], [1, "임혜진"], [1, "이예진"], [2, "김서이"], [2, "배진우"], [2, "조은수"], [2, "허가은"], [3, "이승민"], [3, "강선재"], [3, "신승우"], [3, "김민영"], [4, "송서윤"], [4, "오원석"], [4, "이미령"], [4, "이현지"], [5, "추민재"], [5, "김성욱"], [5, "김재윤"], [5, "장보경"], [6, "서세연"], [6, "조준성"], [6, "김건"], [6, "고건녕"], [7, "조혜선"], [7, "오현규"], [7, "임서연"], [7, "문지찬"], [8, "유연수"], [8, "이동규"], [8, "이하늘"], [8, "정형기"], [9, "황동하"], [9, "이예준"], [9, "김혜진"], [9, "추형준"], [10, "김도완"], [10, "이신영"], [10, "이정민"], [11, "이정현"], [11, "최은설"], [11, "박준경"]], "types": ["발표자료", "노트북", "검증 로그", "AI 대화 로그", "참고자료"], "required": ["발표자료", "노트북", "검증 로그", "AI 대화 로그"], "criteria": {"scale": {"min": 1, "max": 5}, "peer": ["역할 수행", "분석·검증 기여", "협업·피드백"], "team": [{"label": "질문 설계", "desc": "탐색 가치가 있고 자료로 답할 수 있는 질문인가"}, {"label": "방법의 적절성", "desc": "요약·시각화·재표현이 자료와 질문에 맞는가"}, {"label": "검증의 엄밀성", "desc": "독립적인 방법으로 주요 결과를 확인하고 근거를 남겼는가"}, {"label": "해석과 결론", "desc": "자료가 뒷받침하는 범위 안에서 답했는가"}, {"label": "재현성과 소통", "desc": "다른 사람이 재실행하고 판단 근거를 이해할 수 있게 전달했는가"}]}, "info": {"1": {"title": "(예시) 평일과 주말의 지하철 승차 인원 분포 비교", "summary": "데모 화면용 예시입니다. 실제 등록 내용이 아닙니다.", "dataSource": "서울 열린데이터광장", "github": "https://github.com/"}}, "mats": [{"id": "demo1", "team": 1, "type": "발표자료", "kind": "링크", "title": "(예시) 최종 발표 슬라이드", "desc": "데모용 예시 항목", "url": "https://data.seoul.go.kr/", "fileId": "", "fileName": "", "by": "예시", "at": "12/07 10:00"}], "grades": [{"key": "mid", "label": "중간고사", "weight": "개인 과제 · 40%", "open": true, "found": true, "score": 82, "max": 100, "scoreLabel": "최종점수", "items": [{"label": "① 문제 정의와 자료 이해", "score": 13, "max": 15}, {"label": "② 프롬프트와 수정 과정", "score": 17, "max": 20}, {"label": "③ 분석 결과와 재현성", "score": 8, "max": 10}, {"label": "④ 오류 진단과 검증", "score": 32, "max": 40}, {"label": "⑤ 해석과 최종 제안", "score": 12, "max": 15}], "totals": [{"label": "원점수", "score": 82, "max": 100}], "info": [{"label": "제출구분", "text": "기한 내"}], "stats": {"n": 39, "mean": 79.8, "median": 91}, "feedback": [{"label": "피드백 (강점 / 보완)", "text": "(예시 피드백입니다)\n\n[강점]\n · 한 행이 방문 1건이라는 점과 결측 7건을 정확히 구분함.\n · 초안 A의 평균 오류를 원자료로 다시 계산해 확인함.\n\n[보완]\n ④ 초안 C의 영향받은 방문 ID를 제시하지 않음 — 해당 행을 찾아 수치와 함께 적을 것."}, {"label": "항목별 상세 피드백", "text": "(예시) ① 13/15 — 질문 선정 이유를 한 문장 더 구체화하면 좋음.\n④ 32/40 — 검증 자료 12행과의 대조 결과를 표로 남길 것."}]}, {"key": "fin", "label": "기말고사", "weight": "팀 프로젝트 · 60%", "open": false}]}};
+const COURSE = {"key": "eda", "name": "자료탐색방법론", "hero": ["질문하고 검증한 결과를", "함께 발표", "해요"], "guide": {"href": "final-assignment.html", "label": "기말과제 안내"}, "form": {"titlePh": "예: 평일과 주말의 지하철 승차 인원은 어떻게 다른가", "summaryPh": "탐색 질문과 핵심 결과를 2~3문장으로", "srcLabel": "데이터 출처", "srcPh": "제공기관, 자료명, 다운로드 날짜"}, "weeks": ["2026-11-23", "2026-12-21"], "milestones": [{"date": "2026-12-07", "when": "12/7 월", "title": "발표자료·노트북 등록", "sub": "조별로 필수 제출물과 참고자료를 올립니다", "flag": "upload", "a": "등록 가능", "b": "등록 마감", "href": "#submit"}, {"date": "2026-12-14", "when": "12/14 월", "title": "최종 발표와 질의응답", "sub": "다른 조 발표를 5개 항목으로 평가합니다", "flag": "teamEval", "a": "평가 진행 중", "b": "발표 후 오픈", "href": "#evaluate"}, {"date": "2026-12-14", "when": "발표 후", "title": "팀원 동료평가", "sub": "우리 조 팀원의 기여를 개별 제출합니다", "flag": "peerEval", "a": "진행 중", "b": "발표 후 오픈", "href": "#evaluate"}], "demo": {"roster": [[1, "김도빈"], [1, "최세현"], [1, "임혜진"], [1, "이예진"], [2, "김서이"], [2, "배진우"], [2, "조은수"], [2, "허가은"], [3, "이승민"], [3, "강선재"], [3, "신승우"], [3, "김민영"], [4, "송서윤"], [4, "오원석"], [4, "이미령"], [4, "이현지"], [5, "추민재"], [5, "김성욱"], [5, "김재윤"], [5, "장보경"], [6, "서세연"], [6, "조준성"], [6, "김건"], [6, "고건녕"], [7, "조혜선"], [7, "오현규"], [7, "임서연"], [7, "문지찬"], [8, "유연수"], [8, "이동규"], [8, "이하늘"], [8, "정형기"], [9, "황동하"], [9, "이예준"], [9, "김혜진"], [9, "추형준"], [10, "김도완"], [10, "이신영"], [10, "이정민"], [11, "이정현"], [11, "최은설"], [11, "박준경"]], "types": ["발표자료", "노트북", "검증 로그", "AI 대화 로그", "참고자료"], "required": ["발표자료", "노트북", "검증 로그", "AI 대화 로그"], "criteria": {"scale": {"min": 1, "max": 5}, "peer": ["역할 수행", "분석·검증 기여", "협업·피드백"], "team": [{"label": "질문 설계", "desc": "탐색 가치가 있고 자료로 답할 수 있는 질문인가"}, {"label": "방법의 적절성", "desc": "요약·시각화·재표현이 자료와 질문에 맞는가"}, {"label": "검증의 엄밀성", "desc": "독립적인 방법으로 주요 결과를 확인하고 근거를 남겼는가"}, {"label": "해석과 결론", "desc": "자료가 뒷받침하는 범위 안에서 답했는가"}, {"label": "재현성과 소통", "desc": "다른 사람이 재실행하고 판단 근거를 이해할 수 있게 전달했는가"}]}, "info": {"1": {"title": "(예시) 평일과 주말의 지하철 승차 인원 분포 비교", "summary": "데모 화면용 예시입니다. 실제 등록 내용이 아닙니다.", "dataSource": "서울 열린데이터광장", "github": "https://github.com/"}}, "mats": [{"id": "demo1", "team": 1, "type": "발표자료", "kind": "링크", "title": "(예시) 최종 발표 슬라이드", "desc": "데모용 예시 항목", "url": "https://data.seoul.go.kr/", "fileId": "", "fileName": "", "by": "예시", "at": "12/07 10:00"}], "grades": [{"key": "mid", "label": "중간고사", "weight": "개인 과제 · 40%", "open": true, "found": true, "score": 82, "max": 100, "scoreLabel": "최종점수", "items": [{"label": "① 문제 정의와 자료 이해", "score": 13, "max": 15}, {"label": "② 프롬프트와 수정 과정", "score": 17, "max": 20}, {"label": "③ 분석 결과와 재현성", "score": 8, "max": 10}, {"label": "④ 오류 진단과 검증", "score": 32, "max": 40}, {"label": "⑤ 해석과 최종 제안", "score": 12, "max": 15}], "totals": [{"label": "원점수", "score": 82, "max": 100}], "info": [{"label": "제출구분", "text": "기한 내"}], "stats": {"n": 39, "mean": 79.8, "median": 91, "bins": [{"label": "50 미만", "lo": 0, "hi": 50, "n": 4}, {"label": "50~59", "lo": 50, "hi": 60, "n": 3}, {"label": "60~69", "lo": 60, "hi": 70, "n": 3}, {"label": "70~79", "lo": 70, "hi": 80, "n": 5}, {"label": "80~89", "lo": 80, "hi": 90, "n": 8}, {"label": "90 이상", "lo": 90, "hi": null, "n": 16}], "itemMeans": [13.2, 15.1, 7.8, 31.6, 12.4]}, "feedback": [{"label": "피드백 (강점 / 보완)", "text": "(예시 피드백입니다)\n\n[강점]\n · 한 행이 방문 1건이라는 점과 결측 7건을 정확히 구분함.\n · 초안 A의 평균 오류를 원자료로 다시 계산해 확인함.\n\n[보완]\n ④ 초안 C의 영향받은 방문 ID를 제시하지 않음 — 해당 행을 찾아 수치와 함께 적을 것."}, {"label": "항목별 상세 피드백", "text": "(예시) ① 13/15 — 질문 선정 이유를 한 문장 더 구체화하면 좋음.\n④ 32/40 — 검증 자료 12행과의 대조 결과를 표로 남길 것."}]}, {"key": "fin", "label": "기말고사", "weight": "팀 프로젝트 · 60%", "open": false}]}};
 
 </script>
 <style>
@@ -248,6 +248,26 @@ details.ev .in{padding:10px 16px 18px}
 .irow .v small{color:var(--ink3);font-weight:600}
 .irow .bar{height:10px;border-radius:99px;background:#eef1f3;overflow:hidden}
 .irow .bar i{display:block;height:100%;background:var(--orange);border-radius:99px}
+.irow .bar{position:relative}
+.irow .bar b{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--teal)}
+.irow .bar{overflow:visible}
+.irow .avg{font-size:12px;font-weight:600;color:var(--ink3);margin-left:6px}
+.ilegend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink3);margin:-4px 0 12px}
+.ilegend span{display:inline-flex;align-items:center;gap:5px}
+.ilegend i{display:inline-block;width:14px;height:8px;border-radius:99px;background:var(--orange)}
+.ilegend i.t{width:3px;height:12px;border-radius:2px;background:var(--teal)}
+.dist{margin-top:14px}
+.dist .sub{font-size:13px;color:var(--ink3);margin:-6px 0 14px}
+.dist .cols{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;height:150px;padding-bottom:2px;border-bottom:1px solid var(--line)}
+.dist .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.dist .col span{font-size:12px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+.dist .col i{display:block;width:100%;max-width:40px;min-height:3px;border-radius:8px 8px 3px 3px;background:#cfdde2}
+.dist .col.me i{background:var(--orange)}
+.dist .col.me span{color:var(--orange2)}
+.dist .labs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:6px}
+.dist .labs div{text-align:center;font-size:11.5px;color:var(--ink3);font-weight:600;line-height:1.3}
+.dist .labs div.me{color:var(--orange2);font-weight:800}
+.dist .note{font-size:12.5px;color:var(--ink2);margin:12px 0 0}
 .fb{margin-top:14px}
 .txt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--peach);border-radius:20px;padding:16px 18px;font-size:14.5px;line-height:1.8;color:var(--teal-ink)}
 .fb h3{margin-bottom:8px}
@@ -860,6 +880,20 @@ function viewEvaluate() {
 
 /* ───────── 화면: 내 성적 ───────── */
 const fmtN = n => n == null ? '–' : (Math.round(n * 10) / 10).toLocaleString('ko-KR');
+function distCard(g) {
+  const st = g.stats;
+  if (!st || !st.bins || !st.bins.length) return null;
+  const pct = g.score != null && g.max ? g.score / g.max * 100 : null;
+  const mine = pct == null ? -1 : st.bins.findIndex(b => pct >= b.lo && (b.hi == null || pct < b.hi));
+  const top = Math.max(1, ...st.bins.map(b => b.n));
+  const desc = st.bins.map(b => b.label + ' ' + b.n + '명').join(', ');
+  return h('div', { class: 'card dist' }, h('h3', null, '수강생 점수 분포'),
+    h('p', { class: 'sub' }, '응시 ' + st.n + '명 · 평균 ' + fmtN(st.mean) + ' · 중앙값 ' + fmtN(st.median)),
+    h('div', { class: 'cols', role: 'img', 'aria-label': '점수 구간별 인원: ' + desc + (mine >= 0 ? '. 내 점수는 ' + st.bins[mine].label + ' 구간' : '') },
+      st.bins.map((b, i) => h('div', { class: 'col' + (i === mine ? ' me' : '') }, h('span', null, b.n + '명'), h('i', { style: 'height:' + Math.max(2, b.n / top * 100) + '%' })))),
+    h('div', { class: 'labs' }, st.bins.map((b, i) => h('div', { class: i === mine ? 'me' : null }, b.label, i === mine ? h('br') : null, i === mine ? '내 점수' : null))),
+    h('p', { class: 'note' }, '주황색 막대가 내 점수가 속한 구간입니다. 구간은 ' + g.scoreLabel + ' 기준이며, 개인 점수는 표시하지 않습니다.'));
+}
 function gradeCard(g) {
   const head = h('div', { class: 'gh' }, h('h2', null, g.label), g.weight ? h('span', { class: 'chip' }, g.weight) : null);
   if (!g.open) return h('section', { class: 'gsec' }, head, h('div', { class: 'card empty-g' }, '아직 공개되지 않았어요. 공개되면 이 화면에서 바로 확인할 수 있습니다.'));
@@ -877,11 +911,16 @@ function gradeCard(g) {
         h('div', { class: 'big' }, g.score == null ? '채점 중' : fmtN(g.score), g.score != null && g.max ? h('small', null, ' / ' + fmtN(g.max)) : null),
         chips.length ? h('div', { class: 'chips' }, chips) : null),
       g.score != null && g.max ? ring(pct, 88) : null),
+    distCard(g),
     fb.length ? h('div', { class: 'fb' }, h('h3', null, '피드백'), h('div', { class: 'txt' }, fb[0].text)) : null),
-    h('div', null, g.items && g.items.length ? h('div', { class: 'card items' }, h('h3', null, '항목별 점수'), g.items.map(it => {
+    h('div', null, g.items && g.items.length ? h('div', { class: 'card items' }, h('h3', null, '항목별 점수'),
+      g.stats && g.stats.itemMeans ? h('div', { class: 'ilegend' }, h('span', null, h('i'), '내 점수'), h('span', null, h('i', { class: 't' }), '수강생 평균')) : null,
+      g.items.map((it, k) => {
       const p = it.score != null && it.max ? Math.max(0, Math.min(100, it.score / it.max * 100)) : 0;
-      return h('div', { class: 'irow' }, h('div', { class: 'top' }, h('span', null, it.label), h('span', { class: 'v' }, fmtN(it.score), it.max ? h('small', null, ' / ' + fmtN(it.max)) : null)),
-        h('div', { class: 'bar', role: 'img', 'aria-label': it.label + ' ' + fmtN(it.score) + '점' + (it.max ? ' / ' + it.max + '점' : '') }, h('i', { style: 'width:' + p + '%' })));
+      const av = g.stats && g.stats.itemMeans ? g.stats.itemMeans[k] : null;
+      const ap = av != null && it.max ? Math.max(0, Math.min(100, av / it.max * 100)) : null;
+      return h('div', { class: 'irow' }, h('div', { class: 'top' }, h('span', null, it.label), h('span', { class: 'v' }, fmtN(it.score), it.max ? h('small', null, ' / ' + fmtN(it.max)) : null, av != null ? h('span', { class: 'avg' }, '평균 ' + fmtN(av)) : null)),
+        h('div', { class: 'bar', role: 'img', 'aria-label': it.label + ' ' + fmtN(it.score) + '점' + (it.max ? ' / ' + it.max + '점' : '') + (av != null ? ', 수강생 평균 ' + fmtN(av) + '점' : '') }, h('i', { style: 'width:' + p + '%' }), ap != null ? h('b', { style: 'left:' + ap + '%' }) : null));
     })) : null,
     fb.slice(1).map(f => h('details', { class: 'more' }, h('summary', null, f.label), h('div', { class: 'txt' }, f.text))))));
 }

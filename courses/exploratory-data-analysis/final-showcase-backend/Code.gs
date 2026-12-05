@@ -85,7 +85,7 @@ const SETTINGS_SEED = [
   ['결과공개', 'N', 'Y이면 조별 발표평가 평균 점수가 사이트에 표시됩니다'],
   ['중간성적공개', 'N', 'Y이면 학생이 본인의 중간고사 점수와 피드백을 볼 수 있습니다'],
   ['기말성적공개', 'N', 'Y이면 학생이 본인의 기말고사 점수와 피드백을 볼 수 있습니다'],
-  ['성적통계', 'Y', 'Y이면 성적 화면에 수강생 평균·중앙값을 함께 보여 줍니다']
+  ['성적통계', 'Y', 'Y이면 성적 화면에 수강생 평균, 중앙값, 점수 분포, 항목별 평균을 함께 보여 줍니다']
 ];
 
 /* ───────────── 설치 · 메뉴 ───────────── */
@@ -640,7 +640,12 @@ function examResult_(ex, sheet, row, withStats) {
         res.stats = {
           n: all.length,
           mean: round1_(all.reduce(function (a, b) { return a + b; }, 0) / all.length),
-          median: round1_(all.length % 2 ? all[mid] : (all[mid - 1] + all[mid]) / 2)
+          median: round1_(all.length % 2 ? all[mid] : (all[mid - 1] + all[mid]) / 2),
+          bins: scoreBins_(all, res.max),
+          itemMeans: items.map(function (c) {
+            const v = sheet.rows.map(function (r) { return num_(r[c.i]); }).filter(function (x) { return x != null; });
+            return v.length >= 5 ? round1_(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null;
+          })
         };
       }
     }
@@ -649,6 +654,20 @@ function examResult_(ex, sheet, row, withStats) {
     if (sc.every(function (x) { return x != null; })) { res.score = round1_(sc.reduce(function (a, b) { return a + b; }, 0)); res.max = itemMax; res.scoreLabel = '합계'; }
   }
   return res;
+}
+
+/** 점수 분포 구간. 만점 대비 비율로 나누고, 개인이 드러나기 쉬운 낮은 구간은 '50 미만' 하나로 묶습니다.
+ *  최저·최고 점수는 특정 학생의 점수이므로 보내지 않습니다. */
+const SCORE_BINS = [
+  { label: '50 미만', lo: 0, hi: 50 }, { label: '50~59', lo: 50, hi: 60 }, { label: '60~69', lo: 60, hi: 70 },
+  { label: '70~79', lo: 70, hi: 80 }, { label: '80~89', lo: 80, hi: 90 }, { label: '90 이상', lo: 90, hi: Infinity }
+];
+function scoreBins_(all, max) {
+  const m = max || 100;
+  return SCORE_BINS.map(function (b) {
+    return { label: b.label, lo: b.lo, hi: b.hi === Infinity ? null : b.hi,
+      n: all.filter(function (x) { const p = x / m * 100; return p >= b.lo && p < b.hi; }).length };
+  });
 }
 
 function grades_(u) {
