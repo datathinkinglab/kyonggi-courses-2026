@@ -12,11 +12,13 @@ const CFG = {
   TZ: 'Asia/Seoul',
   DRIVE_FOLDER: '통계컨설팅_기말발표_업로드',
   MAX_FILE_MB: 25,
-  ALLOWED_EXT: ['pdf', 'pptx', 'ppt', 'key', 'ipynb', 'html', 'md', 'txt', 'csv', 'xlsx', 'docx', 'hwp', 'hwpx', 'zip', 'png', 'jpg', 'jpeg'],
-  // 자료 구분. REQUIRED_TYPES 는 필수 제출물로 조별 제출 현황에 표시됩니다.
-  // 기말과제 안내(docs/consulting/final-assignment.html)의 평가 기준과 맞춘 값입니다. 평가를 받기 시작한 뒤에는 바꾸지 마세요.
-  MATERIAL_TYPES: ['발표자료', '팀 보고서', '분석자료', '결과물 링크', 'AI 활용 기록', '참고자료'],
-  REQUIRED_TYPES: ['발표자료', '팀 보고서', '분석자료', 'AI 활용 기록'],
+  ALLOWED_EXT: ['pdf', 'pptx', 'ppt', 'key', 'ipynb', 'py', 'html', 'md', 'txt', 'csv', 'tsv', 'json', 'xlsx', 'xls', 'parquet', 'docx', 'hwp', 'hwpx', 'zip', 'png', 'jpg', 'jpeg'],
+  // 자료 구분. REQUIRED_TYPES(원자료, 발표자료)는 필수 자료로 조별 제출 현황에 표시되고, 나머지는 추가 자료입니다.
+  // MAX_FILE_MB를 넘는 큰 파일은 구글 드라이브나 GitHub 등에 올린 뒤 링크로 등록합니다.
+  MATERIAL_TYPES: ['원자료', '발표자료', '보고서', '파이썬 코드', '기타자료'],
+  REQUIRED_TYPES: ['원자료', '발표자료'],
+  // 예전 구분으로 이미 등록된 자료는 화면에서 아래 구분으로 묶어 보여 줍니다(시트 값은 그대로).
+  LEGACY_TYPES: { '노트북': '파이썬 코드', '분석자료': '파이썬 코드', '팀 보고서': '보고서', '검증 로그': '기타자료', 'AI 대화 로그': '기타자료', 'AI 활용 기록': '기타자료', '결과물 링크': '기타자료', '참고자료': '기타자료' },
   // 조별 발표 평가 항목 (기말과제 안내의 조별 발표 5개 항목, 항목당 1~5점)
   // 학생 평가는 참고 자료, 관리자(교수) 평가는 '발표평가_집계'의 교수 평가 100점 환산으로 조별 발표 점수에 활용
   TEAM_SCALE: { min: 1, max: 5 },
@@ -329,7 +331,7 @@ function bootstrap_() {
     const t = teams[teamNo_(r['조'])];
     if (!t || norm_(r['삭제']) === 'Y') return;
     t.materials.push({
-      id: String(r['ID']), type: String(r['구분']), kind: String(r['형태']), title: String(r['제목']), desc: String(r['설명'] || ''),
+      id: String(r['ID']), type: CFG.LEGACY_TYPES[String(r['구분'])] || String(r['구분']), kind: String(r['형태']), title: String(r['제목']), desc: String(r['설명'] || ''),
       url: String(r['URL']), fileId: String(r['파일ID'] || ''), fileName: String(r['파일명'] || ''), by: String(r['등록자']), at: fmt_(r['등록시각'])
     });
   });
