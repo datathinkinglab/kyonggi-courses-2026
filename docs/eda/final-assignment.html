@@ -19,7 +19,43 @@
     .data-guide h3,.data-guide li p { margin:0 0 5px; }
     .data-guide a { color:var(--blue); }
     @media print { .data-guide,.data-guide-trigger { display:none!important; } }
-  </style>
+  .draw-stage,.draw-order{border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+
+
+.draw-grid{display:grid;gap:18px}
+@media(min-width:850px){.draw-grid{grid-template-columns:1.4fr 1fr}}
+.draw-stage{text-align:center;background:radial-gradient(ellipse at top,#306779,#123643);color:white;font-weight:700}
+.draw-result,.draw-result a{display:grid;place-items:center;gap:10px;color:white;font-size:clamp(21px,3vw,30px);min-height:195px}
+.marble{display:grid;place-items:center;width:3em;aspect-ratio:1;border-radius:50%;font-size:18px;font-weight:900;color:white;background:radial-gradient(circle at 30% 20%,#ffffffbc,transparent 18%),radial-gradient(circle at 42% 36%,var(--ball) 34%,#0006),var(--ball);box-shadow:inset 0 -4px 6px #0002,inset 0 2px 4px #fff6,0 6px 8px #0003;text-shadow:0 1px 3px #0006}
+.draw-result .marble{font-size:46px}
+.draw-bowl,.draw-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0}
+.draw-bowl:not(:empty){background:#081f2c55;border:1px solid #ffffff42;padding:18px 12px;border-radius:22px 22px 46px 46px}
+.draw-stage .draw-pick{background:#ffb64f;color:#153542;font-size:20px;width:100%;padding:14px;margin:18px 0}
+.draw-order{background:white}
+.draw-order ol{padding-left:26px;font-size:19px;font-weight:800}
+.draw-order li{border-bottom:1px solid var(--line)}
+.draw-order a{display:flex;align-items:center;justify-content:space-between;padding:8px}
+.draw-order small{font-size:13px;color:var(--ink2)}
+@media(prefers-reduced-motion:no-preference){
+.mixing .marble{animation:roll .34s ease-in-out infinite alternate}
+.mixing .marble:nth-child(even){animation-direction:alternate-reverse;animation-duration:.25s}
+.reveal .marble{animation:pop .42s ease-out}
+@keyframes roll{from{transform:translate(-8px,-13px) rotate(-55deg)}to{transform:translate(8px,13px) rotate(55deg)}}
+@keyframes pop{from{transform:scale(.35)}70%{transform:scale(1.1)}}
+}
+
+#draw{--r:20px;--shadow:0 6px 22px #18365812;--ink2:#486075;scroll-margin-top:95px;margin:32px 0;color:var(--navy);word-break:keep-all}
+#draw h2,#draw h3{margin:0}
+#draw .lead{margin:8px 0 18px}
+#draw a{text-decoration:none}
+#draw .draw-order a{color:var(--navy)}
+#draw .btn{border:0;font-family:inherit;font-weight:800;border-radius:14px;cursor:pointer;min-height:44px;padding:12px 18px}
+#draw .btn:disabled{opacity:.6;cursor:default}
+#draw .btn:enabled:hover{filter:brightness(.94)}
+#draw .draw-order ol{margin:10px 0}
+#draw .draw-order li a{padding:5px}
+@media print{#draw,a[href="#draw"]{display:none!important}}
+</style>
 </head>
 <body class="assignment-page">
   <header class="assignment-header">
@@ -41,7 +77,8 @@
     <nav class="assignment-resources" aria-label="기말과제 바로가기">
       <h2>기말과제 바로가기</h2>
       <div class="resource-actions">
-        <a class="button coral" href="#teams">조편성 확인</a>
+        <a class="button coral" href="#draw">발표 순서 구슬 뽑기</a>
+        <a class="button" href="#teams">조편성 확인</a>
         <a class="button primary" href="final-showcase.html">발표·평가 시스템</a>
         <a class="button primary" href="#tasks">수행 과제</a>
         <button class="button data-guide-trigger" type="button" aria-haspopup="dialog" aria-controls="data-guide">데이터 다운로드 예시</button>
@@ -51,10 +88,11 @@
       </div>
     </nav>
 
+    <section id="draw" aria-label="발표 순서 구슬 뽑기"></section>
     <article class="assignment-content">
       <h2 id="teams">조편성안</h2>
       <p>42명을 11개 조로 편성했습니다. 사전 요청을 우선 반영하고 나머지 인원을 임의 배정했습니다.</p>
-      <table aria-label="기말 프로젝트 조편성안">
+      <table id="team-list" aria-label="기말 프로젝트 조편성안">
         <thead><tr><th scope="col">조</th><th scope="col">팀원</th><th scope="col">인원</th></tr></thead>
         <tbody>
         <tr><td>1조</td><td>김도빈, 최세현, 임혜진, 이예진</td><td>4명</td></tr>
@@ -196,5 +234,94 @@
     });
     dataGuide.addEventListener('close', () => dataGuideTrigger?.focus());
   </script>
+<script>
+(() => {
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'value') e.value = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(Infinity)) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return e;
+}
+
+const drawKey = 'kgu:2026-2:eda:final:draw';
+let drawMemory = [], volatileDraw = false;
+function readOrder() {
+  if (volatileDraw) return drawMemory;
+  try { return JSON.parse(localStorage.getItem(drawKey) || '[]'); }
+  catch (e) { if (e instanceof SyntaxError) return null; volatileDraw = true; return drawMemory; }
+}
+function saveOrder(order) {
+  drawMemory = order;
+  try { localStorage.setItem(drawKey, JSON.stringify(order)); }
+  catch { volatileDraw = true; }
+}
+function randomIndex(n) {
+  // Reject the incomplete final block so every index has equal probability.
+  const limit = 2 ** 32 - (2 ** 32 % n), x = new Uint32Array(1);
+  do { crypto.getRandomValues(x); } while (x[0] >= limit);
+  return x[0] % n;
+}
+window.addEventListener('storage', e => {
+  if (e.key === drawKey) viewDraw();
+});
+function viewDraw() {
+  const ids = [...new Set(Array.from(document.querySelectorAll('table#team-list tbody tr'), row => parseInt(row.cells[0].textContent,10)).filter(Number.isInteger))].sort((a,b) => a-b);
+  const page = document.getElementById('draw');
+  const colors = ['#e98a21','#148782','#4277c9','#d45d65','#8260b7','#398357'];
+  const marble = id => h('span',{class:'marble',style:'--ball:'+colors[ids.indexOf(id)%colors.length]},id+'조');
+  function paint(animate = false) {
+    const order = readOrder();
+    const reset = h('button',{class:'btn',onclick:()=>{
+      if (confirm('지금까지 뽑은 발표 순서를 모두 지우고 다시 시작할까요?')) { saveOrder([]); paint(); }
+    }},'초기화');
+    page.replaceChildren(
+      h('h2',null,'발표 순서 구슬 뽑기'), h('p',{class:'lead'},'각 조는 한 번씩만 나옵니다. 공식 발표 순서는 강의실 화면에서 확인하세요. 발표자료는 로그인 후 열립니다.'));
+    if (!ids.length) { page.append(h('p',null,'추첨할 조가 없습니다.')); return; }
+    if (!Array.isArray(order) || new Set(order).size !== order.length || order.some(id=>!ids.includes(id))) {
+      page.append(h('p',null,'저장된 순서와 현재 조 목록이 맞지 않습니다. 조 편성을 확인한 후 초기화해 주세요.'),reset); return;
+    }
+    const pool = ids.filter(id=>!order.includes(id)), last = order.at(-1);
+    const bowl = h('div',{class:'draw-bowl'},pool.map(marble));
+    const result = h('div',{class:'draw-result',role:'status'},order.length ?
+      h('a',{href:'final-showcase.html#team-'+last},order.length+'번째 발표',marble(last)) : '첫 번째 발표 조는?');
+    const pick = h('button',{class:'btn draw-pick',disabled:!pool.length,onclick:()=>{
+      if (pick.disabled || !page.isConnected) return;
+      if (JSON.stringify(order)!==JSON.stringify(readOrder())) return paint();
+      pick.disabled = true;
+      saveOrder([...order,pool[randomIndex(pool.length)]]);
+      const reveal = () => { if (pick.isConnected) { paint(true); page.querySelector('.draw-pick:not(:disabled)')?.focus({preventScroll:true}); } };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return reveal();
+      result.textContent = '구슬을 섞고 있어요…';
+      bowl.classList.add('mixing');
+      setTimeout(reveal,1050);
+    }},pool.length ? (order.length+1)+'번째 구슬 뽑기' : '추첨 완료');
+    if (animate) result.classList.add('reveal');
+    const copy = h('button',{class:'btn',disabled:!order.length,onclick:async()=>{
+      const msg = '기말 발표 순서\n'+order.map((id,i)=>(i+1)+'. '+id+'조').join('\n');
+      try { await navigator.clipboard.writeText(msg); copy.textContent = '복사 완료'; }
+      catch { prompt('발표 순서를 복사하세요.',msg.replaceAll('\n','  ')); }
+    }},'순서 복사');
+    reset.disabled = !order.length;
+    const list = h('ol',null,order.map(id=>h('li',null,h('a',{href:'final-showcase.html#team-'+id},id+'조',h('small',null,'발표자료 ↗')))));
+    page.append(h('div',{class:'draw-grid'},
+      h('section',{class:'draw-stage'},result,pick,h('div',null,'남은 구슬 '+pool.length+' / '+ids.length),bowl),
+      h('section',{class:'draw-order'},h('h3',null,'발표 순서'),order.length ? list : h('p',null,'구슬을 뽑으면 순서대로 표시됩니다.'),
+        h('div',{class:'draw-actions'},copy,reset),h('small',null,volatileDraw ? '저장할 수 없습니다. 새로고침 전에 순서를 복사하세요.' : '이 브라우저에만 저장됩니다. 다른 기기와 추첨 결과가 공유되지 않습니다.'))));
+  }
+  paint();
+  return page;
+}
+
+
+viewDraw();
+})();
+</script>
 </body>
 </html>
