@@ -1,6 +1,136 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="경기대학교 2026학년도 2학기 통계컨설팅의 이해 강의와 차수별 슬라이드"><title>통계컨설팅의 이해 · 경기대학교</title><link rel="stylesheet" href="styles.css"></head><body><div class="site-shell">
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="경기대학교 2026학년도 2학기 통계컨설팅의 이해 강의와 차수별 슬라이드"><title>통계컨설팅의 이해 · 경기대학교</title><link rel="stylesheet" href="styles.css"><style>
+.draw-stage,.draw-order{border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+
+
+.draw-grid{display:grid;gap:18px}
+@media(min-width:850px){.draw-grid{grid-template-columns:1.4fr 1fr}}
+.draw-stage{text-align:center;background:radial-gradient(ellipse at top,#306779,#123643);color:white;font-weight:700}
+.draw-result,.draw-result a{display:grid;place-items:center;gap:10px;color:white;font-size:clamp(21px,3vw,30px);min-height:195px}
+.marble{display:grid;place-items:center;width:3em;aspect-ratio:1;border-radius:50%;font-size:18px;font-weight:900;color:white;background:radial-gradient(circle at 30% 20%,#ffffffbc,transparent 18%),radial-gradient(circle at 42% 36%,var(--ball) 34%,#0006),var(--ball);box-shadow:inset 0 -4px 6px #0002,inset 0 2px 4px #fff6,0 6px 8px #0003;text-shadow:0 1px 3px #0006}
+.draw-result .marble{font-size:46px}
+.draw-bowl,.draw-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0}
+.draw-bowl:not(:empty){background:#081f2c55;border:1px solid #ffffff42;padding:18px 12px;border-radius:22px 22px 46px 46px}
+.draw-stage .draw-pick{background:#ffb64f;color:#153542;font-size:20px;width:100%;padding:14px;margin:18px 0}
+.draw-order{background:white}
+.draw-order ol{padding-left:26px;font-size:19px;font-weight:800}
+.draw-order li{border-bottom:1px solid var(--line)}
+.draw-order a{display:flex;align-items:center;justify-content:space-between;padding:8px}
+.draw-order small{font-size:13px;color:var(--ink2)}
+@media(prefers-reduced-motion:no-preference){
+.mixing .marble{animation:roll .34s ease-in-out infinite alternate}
+.mixing .marble:nth-child(even){animation-direction:alternate-reverse;animation-duration:.25s}
+.reveal .marble{animation:pop .42s ease-out}
+@keyframes roll{from{transform:translate(-8px,-13px) rotate(-55deg)}to{transform:translate(8px,13px) rotate(55deg)}}
+@keyframes pop{from{transform:scale(.35)}70%{transform:scale(1.1)}}
+}
+
+#draw{--r:20px;--shadow:0 6px 22px #18365812;--ink2:#486075;scroll-margin-top:95px;margin:32px 0;color:var(--navy);word-break:keep-all}
+#draw h2,#draw h3{margin:0}
+#draw .lead{margin:8px 0 18px}
+#draw a{text-decoration:none}
+#draw .draw-order a{color:var(--navy)}
+#draw .btn{border:0;font-family:inherit;font-weight:800;border-radius:14px;cursor:pointer;min-height:44px;padding:12px 18px}
+#draw .btn:disabled{opacity:.6;cursor:default}
+#draw .btn:enabled:hover{filter:brightness(.94)}
+#draw .draw-order ol{margin:10px 0}
+#draw .draw-order li a{padding:5px}
+@media print{#draw,a[href="#draw"]{display:none!important}}
+
+#draw{margin:0;--navy:#14334a;--line:#dbe4ea}
+#draw .draw-order ol{list-style:decimal}
+</style></head><body><div class="site-shell">
 <header class="topbar"><a class="brand-lockup" href="index.html" aria-label="Data Thinking Lab 메인페이지"><img class="brand-logo" src="assets/logo.png" alt="Data Thinking Lab"></a><a class="course-title-lockup" href="index.html"><strong>통계컨설팅의 이해</strong><small>경기대학교 응용통계전공</small></a><nav class="nav-actions" aria-label="주요 메뉴"><a class="button roadmap-link" href="#roadmap">차수별 강의</a><div class="header-week-menu"><label class="sr-only" for="header-week-select">슬라이드를 볼 차수</label><select id="header-week-select" aria-label="슬라이드를 볼 차수"></select><a class="button primary" id="header-slide-link" href="slides/week-01.html">슬라이드 열기 →</a><a class="button pdf-button" id="header-pdf-link" href="slides/week-01.html?print=1" target="_blank" rel="noopener">PDF 출력</a></div></nav></header>
-<main><section class="hero"><div><div class="eyebrow">2026학년도 2학기 · 캡스톤디자인</div><h1>기업을 이해하고,<em>전략을 제안하다.</em></h1><p class="hero-copy">기업의 질문을 데이터로 구체화하고, 분석 근거를 실행 가능한 전략으로 연결합니다. 바이브코딩, PSDM과 데이터 스토리텔링을 함께 익힙니다.</p><div class="hero-meta"><span class="pill">통계컨설팅의 이해</span><span class="pill">이승묵 · Data Thinking Lab</span></div><div class="hero-actions"><a class="button primary" id="hero-slide-link" href="slides/week-01.html">1차 강의 시작 →</a><a class="button" href="https://app.notion.com/p/3b096f1add7680318b68eab65a95c2c4" target="_blank" rel="noopener">Notion 강의노트 ↗</a></div></div><div class="hero-mark"><img src="assets/logo-circle.png" alt="Data Thinking Lab — Think with Data"></div></section>
+<main><section class="hero"><div><div class="eyebrow">2026학년도 2학기 · 캡스톤디자인</div><h1>기업을 이해하고,<em>전략을 제안하다.</em></h1><p class="hero-copy">기업의 질문을 데이터로 구체화하고, 분석 근거를 실행 가능한 전략으로 연결합니다. 바이브코딩, PSDM과 데이터 스토리텔링을 함께 익힙니다.</p><div class="hero-meta"><span class="pill">통계컨설팅의 이해</span><span class="pill">이승묵 · Data Thinking Lab</span></div><div class="hero-actions"><a class="button primary" href="#draw">발표 순서 구슬 뽑기</a><a class="button" href="final-showcase.html#teams">발표관 로그인</a><a class="button primary" id="hero-slide-link" href="slides/week-01.html">1차 강의 시작 →</a><a class="button" href="https://app.notion.com/p/3b096f1add7680318b68eab65a95c2c4" target="_blank" rel="noopener">Notion 강의노트 ↗</a></div></div><div class="hero-mark"><img src="assets/logo-circle.png" alt="Data Thinking Lab — Think with Data"></div></section>
+<section class="section" id="draw" aria-label="발표 순서 구슬 뽑기"></section>
+<script>
+(() => {
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'value') e.value = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(Infinity)) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return e;
+}
+
+const drawKey = 'kgu:2026-2:consulting:final:draw';
+let drawMemory = [], volatileDraw = false;
+function readOrder() {
+  if (volatileDraw) return drawMemory;
+  try { return JSON.parse(localStorage.getItem(drawKey) || '[]'); }
+  catch (e) { if (e instanceof SyntaxError) return null; volatileDraw = true; return drawMemory; }
+}
+function saveOrder(order) {
+  drawMemory = order;
+  try { localStorage.setItem(drawKey, JSON.stringify(order)); }
+  catch { volatileDraw = true; }
+}
+function randomIndex(n) {
+  // Reject the incomplete final block so every index has equal probability.
+  const limit = 2 ** 32 - (2 ** 32 % n), x = new Uint32Array(1);
+  do { crypto.getRandomValues(x); } while (x[0] >= limit);
+  return x[0] % n;
+}
+window.addEventListener('storage', e => {
+  if (e.key === drawKey) viewDraw();
+});
+function viewDraw() {
+  const ids = [1, 2, 3, 4, 5];
+  const page = document.getElementById('draw');
+  const colors = ['#e98a21','#148782','#4277c9','#d45d65','#8260b7','#398357'];
+  const marble = id => h('span',{class:'marble',style:'--ball:'+colors[ids.indexOf(id)%colors.length]},id+'조');
+  function paint(animate = false) {
+    const order = readOrder();
+    const reset = h('button',{class:'btn',onclick:()=>{
+      if (confirm('지금까지 뽑은 발표 순서를 모두 지우고 다시 시작할까요?')) { saveOrder([]); paint(); }
+    }},'초기화');
+    page.replaceChildren(
+      h('h2',null,'발표 순서 구슬 뽑기'), h('p',{class:'lead'},'각 조는 한 번씩만 나옵니다. 공식 발표 순서는 강의실 화면에서 확인하세요. 발표자료는 로그인 후 열립니다.'));
+    if (!ids.length) { page.append(h('p',null,'추첨할 조가 없습니다.')); return; }
+    if (!Array.isArray(order) || new Set(order).size !== order.length || order.some(id=>!ids.includes(id))) {
+      page.append(h('p',null,'저장된 순서와 현재 조 목록이 맞지 않습니다. 조 편성을 확인한 후 초기화해 주세요.'),reset); return;
+    }
+    const pool = ids.filter(id=>!order.includes(id)), last = order.at(-1);
+    const bowl = h('div',{class:'draw-bowl'},pool.map(marble));
+    const result = h('div',{class:'draw-result',role:'status'},order.length ?
+      h('a',{href:'final-showcase.html#team-'+last},order.length+'번째 발표',marble(last)) : '첫 번째 발표 조는?');
+    const pick = h('button',{class:'btn draw-pick',disabled:!pool.length,onclick:()=>{
+      if (pick.disabled || !page.isConnected) return;
+      if (JSON.stringify(order)!==JSON.stringify(readOrder())) return paint();
+      pick.disabled = true;
+      saveOrder([...order,pool[randomIndex(pool.length)]]);
+      const reveal = () => { if (pick.isConnected) { paint(true); page.querySelector('.draw-pick:not(:disabled)')?.focus({preventScroll:true}); } };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return reveal();
+      result.textContent = '구슬을 섞고 있어요…';
+      bowl.classList.add('mixing');
+      setTimeout(reveal,1050);
+    }},pool.length ? (order.length+1)+'번째 구슬 뽑기' : '추첨 완료');
+    if (animate) result.classList.add('reveal');
+    const copy = h('button',{class:'btn',disabled:!order.length,onclick:async()=>{
+      const msg = '기말 발표 순서\n'+order.map((id,i)=>(i+1)+'. '+id+'조').join('\n');
+      try { await navigator.clipboard.writeText(msg); copy.textContent = '복사 완료'; }
+      catch { prompt('발표 순서를 복사하세요.',msg.replaceAll('\n','  ')); }
+    }},'순서 복사');
+    reset.disabled = !order.length;
+    const list = h('ol',null,order.map(id=>h('li',null,h('a',{href:'final-showcase.html#team-'+id},id+'조',h('small',null,'발표자료 ↗')))));
+    page.append(h('div',{class:'draw-grid'},
+      h('section',{class:'draw-stage'},result,pick,h('div',null,'남은 구슬 '+pool.length+' / '+ids.length),bowl),
+      h('section',{class:'draw-order'},h('h3',null,'발표 순서'),order.length ? list : h('p',null,'구슬을 뽑으면 순서대로 표시됩니다.'),
+        h('div',{class:'draw-actions'},copy,reset),h('small',null,volatileDraw ? '저장할 수 없습니다. 새로고침 전에 순서를 복사하세요.' : '이 브라우저에만 저장됩니다. 다른 기기와 추첨 결과가 공유되지 않습니다.'))));
+  }
+  paint();
+  return page;
+}
+
+
+viewDraw();
+})();
+</script>
 <section class="section" aria-labelledby="assessment-notices-title">
   <div class="section-head"><h2 id="assessment-notices-title">중간·기말 평가 안내</h2></div>
   <div class="grid-2">
