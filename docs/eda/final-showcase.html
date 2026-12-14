@@ -480,13 +480,13 @@ async function api(action, data) {
 
 /* ───────── 세션 ───────── */
 function saveSession() { try { S.token ? sessionStorage.setItem(TOKEN_KEY, S.token) : sessionStorage.removeItem(TOKEN_KEY); } catch (e) { } }
-function logout(silent) { S.token = null; S.me = null; S.grades = null; S.mine = { teamEvals: {}, peerEvals: {} }; saveSession(); renderWho(); resetLoginView(); if (!silent) toast('로그아웃했습니다.'); render(); }
+function logout(silent) { S.token = null; S.me = null; S.boot = null; bootP = null; S.grades = null; S.mine = { teamEvals: {}, peerEvals: {} }; saveSession(); renderWho(); resetLoginView(); if (!silent) toast('로그아웃했습니다.'); render(); }
 function renderWho() {
   const w = $('#who'); w.replaceChildren();
   if (!S.me) return;
   const menu = h('div', { class: 'menu', hidden: true },
-    h('div', { class: 'mh' }, h('b', null, S.me.name), h('span', null, S.me.admin ? '관리자 계정' : S.me.team ? S.me.team + '조' : '조 미배정')),
-    S.me.admin ? null : h('button', { onclick: () => { menu.hidden = true; location.hash = '#grades'; } }, '내 성적 보기'),
+    h('div', { class: 'mh' }, h('b', null, S.me.name), h('span', null, S.me.presenter ? '발표자료 열람 전용' : S.me.admin ? '관리자 계정' : S.me.team ? S.me.team + '조' : '조 미배정')),
+    (S.me.admin || S.me.presenter) ? null : h('button', { onclick: () => { menu.hidden = true; location.hash = '#grades'; } }, '내 성적 보기'),
     h('button', { onclick: () => { menu.hidden = true; logout(); } }, '로그아웃'));
   const btn = h('button', { class: 'avatar on', 'aria-label': S.me.name + ' 메뉴', onclick: e => { e.stopPropagation(); menu.hidden = !menu.hidden; } }, S.me.name.slice(0, 1));
   w.append(btn, menu);
@@ -527,19 +527,21 @@ let loginView = null;
 function viewLogin() {
   if (loginView) return loginView;
   const name = h('input', { type: 'text', id: 'pgName', autocomplete: 'name', maxlength: 30, required: true, placeholder: '예: 홍길동' });
-  const sid = h('input', { type: 'password', id: 'pgSid', inputmode: 'numeric', autocomplete: 'off', maxlength: 20, required: true, placeholder: '학번 숫자' });
+  const sid = h('input', { type: 'password', id: 'pgSid', inputmode: 'numeric', autocomplete: 'off', maxlength: 128, required: true, placeholder: '학번 숫자' });
   const sidLabel = h('label', { class: 'f', for: 'pgSid' }, '학번');
   name.addEventListener('input', () => {
-    const adm = name.value.trim().toLowerCase() === 'admin';
-    sidLabel.textContent = adm ? '관리자 비밀번호' : '학번';
-    sid.setAttribute('inputmode', adm ? 'text' : 'numeric'); sid.placeholder = adm ? '비밀번호' : '학번 숫자';
+    const account = name.value.trim().toLowerCase();
+    const password = account === 'admin' || account === 'presenter';
+    sidLabel.textContent = password ? '비밀번호' : '학번';
+    sid.setAttribute('inputmode', password ? 'text' : 'numeric');
+    sid.placeholder = password ? '비밀번호' : '학번 숫자';
   });
   const err = h('p', { class: 'err', role: 'alert' });
   const btn = h('button', { class: 'pill-btn big', type: 'submit' }, '로그인');
   const form = h('form', { class: 'login-card', novalidate: true, onsubmit: async e => {
     e.preventDefault(); err.textContent = '';
     if (!name.value.trim()) { err.textContent = '이름을 입력해 주세요.'; name.focus(); return; }
-    if (!sid.value.trim()) { err.textContent = '학번을 입력해 주세요.'; sid.focus(); return; }
+    if (!sid.value.trim()) { err.textContent = sidLabel.textContent + ' 입력란을 확인해 주세요.'; sid.focus(); return; }
     btn.disabled = true; btn.textContent = '확인 중…';
     try { await doLogin(name.value, sid.value); sid.value = ''; }
     catch (x) { err.textContent = x.message; }
@@ -547,7 +549,10 @@ function viewLogin() {
   } },
     h('div', null, h('label', { class: 'f', for: 'pgName' }, '이름'), name),
     h('div', null, sidLabel, sid),
-    err, btn);
+    err, btn,
+    h('button', { type: 'button', class: 'btn wide', onclick: () => {
+      name.value = 'presenter'; name.dispatchEvent(new Event('input')); sid.value = ''; sid.focus();
+    } }, '발표자 계정으로 로그인'));
   loginView = h('div', { class: 'login-wrap' },
     h('div', { class: 'greet' }, h('small', null, '2026학년도 2학기 · ' + COURSE.name),
       h('h1', null, '기말 발표·', h('em', null, '성적 확인'))),
@@ -566,7 +571,11 @@ function resetLoginView() {
 }
 
 /* ───────── 데이터 ───────── */
-async function load() { S.boot = await api('bootstrap'); renderSteps(); }
+async function load() {
+  const token = S.token;
+  const boot = await api('bootstrap');
+  if (S.token === token) { S.boot = boot; renderSteps(); }
+}
 let bootP = null;
 function ensureBoot() { if (!bootP) bootP = load().catch(e => { bootP = null; throw e; }); return bootP; }
 const loadErr = e => h('div', { class: 'notice warn', style: 'margin-top:20px' }, '자료를 불러오지 못했습니다. 잠시 후 새로고침해 주세요. (' + e.message + ')');
@@ -723,12 +732,12 @@ function viewTeam(n) {
       i.summary ? h('p', null, i.summary) : null,
       h('div', { class: 'avs' }, t.members.map(m => h('span', { title: m }, m.slice(-2)))),
       h('p', { style: 'margin-top:8px' }, t.members.join(' · ')),
-      h('div', { class: 'acts' }, mineTeam ? h('a', { class: 'pill-btn', href: '#submit' }, '자료 등록·수정') : ((S.boot.settings.teamEval || S.me.admin) && S.me ? h('a', { class: 'pill-btn', href: '#evaluate' }, '이 조 평가하기') : null),
+      h('div', { class: 'acts' }, mineTeam ? h('a', { class: 'pill-btn', href: '#submit' }, '자료 등록·수정') : (!S.me.presenter && (S.boot.settings.teamEval || S.me.admin) ? h('a', { class: 'pill-btn', href: '#evaluate' }, '이 조 평가하기') : null),
         i.github ? h('a', { class: 'pill-btn ghost', href: safeUrl(i.github), target: '_blank', rel: 'noopener' }, 'GitHub') : null)),
     i.dataSource ? h('div', { class: 'card' }, h('dl', { class: 'kv' }, h('dt', null, COURSE.form.srcLabel), h('dd', null, i.dataSource))) : null,
     h('div', { class: 'card' }, h('h3', null, '필수 자료 ' + reqDone(t) + '/' + reqTotal()), statusChips(t))),
     h('div', { class: 'card' },
-      h('h3', null, '산출물 ', h('span', { class: 'muted' }, mats.length + '건')),
+      h('h3', null, S.me.presenter ? '발표자료 ' : '산출물 ', h('span', { class: 'muted' }, mats.length + '건')),
       mats.length ? matGroups(mats, false) : h('div', { class: 'muted' }, '아직 등록된 자료가 없습니다.'))));
 }
 
@@ -963,7 +972,7 @@ function viewGrades() {
 
 /* ───────── 라우팅 ───────── */
 function render() {
-  $('#nav').style.display = S.me ? '' : 'none';
+  $('#nav').style.display = S.me && !S.me.presenter ? '' : 'none';
   if (!S.me) { $('#app').replaceChildren(viewLogin()); return; }
   if (!S.boot) {
     $('#app').replaceChildren(h('div', { class: 'skel' }, '자료를 불러오는 중…'));
@@ -972,6 +981,10 @@ function render() {
   }
   const hash = location.hash.replace('#', '') || 'home';
   const m = hash.match(/^team-(\d+)$/);
+  if (S.me.presenter) {
+    $('#app').replaceChildren(m ? viewTeam(m[1]) : viewTeams());
+    return;
+  }
   const v = m ? 'teams' : (['home', 'teams', 'schedule', 'submit', 'evaluate', 'grades'].indexOf(hash) >= 0 ? hash : 'home');
   const tabV = v === 'teams' ? 'home' : v;
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === tabV));
@@ -1017,7 +1030,6 @@ const Mock = (() => {
     return;
   }
   renderWho();
-  ensureBoot().catch(() => { });   // 로그인하는 동안 뒤에서 미리 불러오기
   let tok = null; try { tok = sessionStorage.getItem(TOKEN_KEY); } catch (e) { }
   if (tok) {
     $('#nav').style.display = 'none';
