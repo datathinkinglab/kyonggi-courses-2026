@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+  <script>if (location.hash === '#draw') location.replace('final-assignment.html#draw');</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d4a5a">
@@ -366,30 +367,6 @@ dialog form{padding:12px 22px calc(24px + env(safe-area-inset-bottom))}
 .login-card .pill-btn{width:100%;justify-content:center}
 .login-note{color:var(--ink3);font-size:13px;line-height:1.6;margin:14px 4px 0}
 @media (min-width:880px){.login-wrap{padding-top:40px}}
-.draw-link,.draw-stage,.draw-order{border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
-.draw-link{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--teal);color:white;font-weight:800;margin:16px 0}
-.draw-link span{font-size:14px;color:#ffcf89}
-.draw-grid{display:grid;gap:18px}
-@media(min-width:850px){.draw-grid{grid-template-columns:1.4fr 1fr}}
-.draw-stage{text-align:center;background:radial-gradient(ellipse at top,#306779,#123643);color:white;font-weight:700}
-.draw-result,.draw-result a{display:grid;place-items:center;gap:10px;color:white;font-size:clamp(21px,3vw,30px);min-height:195px}
-.marble{display:grid;place-items:center;width:3em;aspect-ratio:1;border-radius:50%;font-size:18px;font-weight:900;color:white;background:radial-gradient(circle at 30% 20%,#ffffffbc,transparent 18%),radial-gradient(circle at 42% 36%,var(--ball) 34%,#0006),var(--ball);box-shadow:inset 0 -4px 6px #0002,inset 0 2px 4px #fff6,0 6px 8px #0003;text-shadow:0 1px 3px #0006}
-.draw-result .marble{font-size:46px}
-.draw-bowl,.draw-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0}
-.draw-bowl:not(:empty){background:#081f2c55;border:1px solid #ffffff42;padding:18px 12px;border-radius:22px 22px 46px 46px}
-.draw-stage .draw-pick{background:#ffb64f;color:#153542;font-size:20px;width:100%;padding:14px;margin:18px 0}
-.draw-order{background:white}
-.draw-order ol{padding-left:26px;font-size:19px;font-weight:800}
-.draw-order li{border-bottom:1px solid var(--line)}
-.draw-order a{display:flex;align-items:center;justify-content:space-between;padding:8px}
-.draw-order small{font-size:13px;color:var(--ink2)}
-@media(prefers-reduced-motion:no-preference){
-.mixing .marble{animation:roll .34s ease-in-out infinite alternate}
-.mixing .marble:nth-child(even){animation-direction:alternate-reverse;animation-duration:.25s}
-.reveal .marble{animation:pop .42s ease-out}
-@keyframes roll{from{transform:translate(-8px,-13px) rotate(-55deg)}to{transform:translate(8px,13px) rotate(55deg)}}
-@keyframes pop{from{transform:scale(.35)}70%{transform:scale(1.1)}}
-}
 </style>
 </head>
 <body>
@@ -644,78 +621,6 @@ function heroCard() {
     h('div', { class: 'msg' }, S.me ? '조별 발표자료를 둘러보세요' : '로그인하고 우리 조 진행 상황을 확인하세요'),
     S.me ? h('a', { class: 'pill-btn', href: '#teams' }, '조별 발표 보기') : h('button', { class: 'pill-btn', onclick: () => openLogin() }, '로그인')), ring(pct));
 }
-function drawLink() {
-  return S.me.admin && h('a', {class:'draw-link', href:'#draw'}, '발표 순서 구슬 뽑기', h('span',null,'추첨하기 →'));
-}
-const drawKey = 'kgu:2026-2:eda:final:draw' + (DEMO ? ':demo' : '');
-let drawMemory = [], volatileDraw = false;
-function readOrder() {
-  if (volatileDraw) return drawMemory;
-  try { return JSON.parse(localStorage.getItem(drawKey) || '[]'); }
-  catch (e) { if (e instanceof SyntaxError) return null; volatileDraw = true; return drawMemory; }
-}
-function saveOrder(order) {
-  drawMemory = order;
-  try { localStorage.setItem(drawKey, JSON.stringify(order)); }
-  catch { volatileDraw = true; }
-}
-function randomIndex(n) {
-  // Reject the incomplete final block so every index has equal probability.
-  const limit = 2 ** 32 - (2 ** 32 % n), x = new Uint32Array(1);
-  do { crypto.getRandomValues(x); } while (x[0] >= limit);
-  return x[0] % n;
-}
-window.addEventListener('storage', e => {
-  if (e.key === drawKey && location.hash === '#draw' && S.me?.admin) render();
-});
-function viewDraw() {
-  const ids = [...new Set(S.boot.teams.map(t => t.team))].sort((a,b) => a-b);
-  const page = h('div', {class:'draw-page'});
-  const colors = ['#e98a21','#148782','#4277c9','#d45d65','#8260b7','#398357'];
-  const marble = id => h('span',{class:'marble',style:'--ball:'+colors[ids.indexOf(id)%colors.length]},id+'조');
-  function paint(animate = false) {
-    const order = readOrder();
-    const reset = h('button',{class:'btn',onclick:()=>{
-      if (confirm('지금까지 뽑은 발표 순서를 모두 지우고 다시 시작할까요?')) { saveOrder([]); paint(); }
-    }},'초기화');
-    page.replaceChildren(h('a',{class:'back',href:'#teams'},'← 조별 발표'),
-      h('h2',null,'발표 순서 구슬 뽑기'), h('p',{class:'lead'},'각 조는 한 번씩만 나옵니다. 뽑힌 조를 누르면 발표자료가 열립니다.'));
-    if (!ids.length) { page.append(h('p',null,'추첨할 조가 없습니다.')); return; }
-    if (!Array.isArray(order) || new Set(order).size !== order.length || order.some(id=>!ids.includes(id))) {
-      page.append(h('p',null,'저장된 순서와 현재 조 목록이 맞지 않습니다. 조 편성을 확인한 후 초기화해 주세요.'),reset); return;
-    }
-    const pool = ids.filter(id=>!order.includes(id)), last = order.at(-1);
-    const bowl = h('div',{class:'draw-bowl'},pool.map(marble));
-    const result = h('div',{class:'draw-result',role:'status'},order.length ?
-      h('a',{href:'#team-'+last},order.length+'번째 발표',marble(last)) : '첫 번째 발표 조는?');
-    const pick = h('button',{class:'btn draw-pick',disabled:!pool.length,onclick:()=>{
-      if (pick.disabled || !page.isConnected) return;
-      if (JSON.stringify(order)!==JSON.stringify(readOrder())) return paint();
-      pick.disabled = true;
-      saveOrder([...order,pool[randomIndex(pool.length)]]);
-      const reveal = () => { if (pick.isConnected) { paint(true); page.querySelector('.draw-pick:not(:disabled)')?.focus({preventScroll:true}); } };
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return reveal();
-      result.textContent = '구슬을 섞고 있어요…';
-      bowl.classList.add('mixing');
-      setTimeout(reveal,1050);
-    }},pool.length ? (order.length+1)+'번째 구슬 뽑기' : '추첨 완료');
-    if (animate) result.classList.add('reveal');
-    const copy = h('button',{class:'btn',disabled:!order.length,onclick:async()=>{
-      const msg = '기말 발표 순서\n'+order.map((id,i)=>(i+1)+'. '+id+'조').join('\n');
-      try { await navigator.clipboard.writeText(msg); toast('발표 순서를 복사했습니다.'); }
-      catch { prompt('발표 순서를 복사하세요.',msg.replaceAll('\n','  ')); }
-    }},'순서 복사');
-    reset.disabled = !order.length;
-    const list = h('ol',null,order.map(id=>h('li',null,h('a',{href:'#team-'+id},id+'조',h('small',null,'발표자료 ↗')))));
-    page.append(h('div',{class:'draw-grid'},
-      h('section',{class:'draw-stage'},result,pick,h('div',null,'남은 구슬 '+pool.length+' / '+ids.length),bowl),
-      h('section',{class:'draw-order'},h('h3',null,'발표 순서'),order.length ? list : h('p',null,'구슬을 뽑으면 순서대로 표시됩니다.'),
-        h('div',{class:'draw-actions'},copy,reset),h('small',null,volatileDraw ? '저장할 수 없습니다. 새로고침 전에 순서를 복사하세요.' : '이 브라우저에만 저장됩니다. 학생에게는 복사한 순서를 공유해 주세요.'))));
-  }
-  paint();
-  return page;
-}
-
 function viewHome() {
   const nx = nextMilestone(), ts = sortedTeams(), show = isWide() ? ts : ts.slice(0, 5);
   return h('div', null,
@@ -723,7 +628,6 @@ function viewHome() {
       h('h1', null, COURSE.hero[0], h('br'), h('em', null, COURSE.hero[1]), COURSE.hero[2])),
     h('div', { class: 'home-top' }, heroCard(),
       nx ? h('a', { class: 'next', href: '#schedule' }, h('div', { class: 'ic' }, ico('flag')), h('div', { class: 't' }, h('b', null, nx.title), h('span', null, fmtDay(nx.date))), h('div', { class: 'dday' }, dday(nx.date))) : null),
-    drawLink(),
     h('div', { class: 'sec' }, h('h2', null, '조별 발표'), h('a', { href: '#teams' }, '전체 보기')),
     h('div', { class: 'tgrid' }, show.map(teamCard),
       ts.length > show.length ? h('a', { class: 'more-card', href: '#teams' }, '눌러서 더 보기', h('span', null, '+' + (ts.length - show.length) + '개 조')) : null));
@@ -734,7 +638,6 @@ function viewTeams() {
     h('a', { class: 'back', href: '#home' }, '← 홈'),
     h('h2', null, '조별 발표'),
     h('p', { class: 'lead' }, S.boot.teams.length + '개 조 · 등록된 자료 ' + total + '건. 조를 누르면 발표자료와 참고자료를 볼 수 있어요.'),
-    drawLink(),
     h('div', { class: 'tgrid' }, sortedTeams().map(teamCard)));
 }
 
@@ -1072,7 +975,7 @@ function render() {
   const v = m ? 'teams' : (['home', 'teams', 'schedule', 'submit', 'evaluate', 'grades'].indexOf(hash) >= 0 ? hash : 'home');
   const tabV = v === 'teams' ? 'home' : v;
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === tabV));
-  $('#app').replaceChildren(hash === 'draw' && S.me.admin ? viewDraw() : m ? viewTeam(m[1]) : v === 'teams' ? viewTeams() : v === 'schedule' ? viewSchedule() : v === 'submit' ? viewSubmit() : v === 'evaluate' ? viewEvaluate() : v === 'grades' ? viewGrades() : viewHome());
+  $('#app').replaceChildren(m ? viewTeam(m[1]) : v === 'teams' ? viewTeams() : v === 'schedule' ? viewSchedule() : v === 'submit' ? viewSubmit() : v === 'evaluate' ? viewEvaluate() : v === 'grades' ? viewGrades() : viewHome());
 }
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 
